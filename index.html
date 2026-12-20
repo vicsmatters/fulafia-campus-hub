@@ -1,0 +1,2887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b0a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="GistDrop" />
+  <title>GistDrop — Campus Pulse (Beta v1)</title>
+  <meta name="description" content="Campus banter, daily debates, polls, verified profiles, and instant WhatsApp Status cards. Join the GistDrop Beta v1 test." />
+  <meta property="og:title" content="GistDrop — Campus Pulse (Beta v1)" />
+  <meta property="og:description" content="Drop hot takes, vote on the Daily Debate, flex Blue & Gold badges, and turn posts into sleek 1080×1920 WhatsApp Status cards." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230b0d0c'/%3E%3Cpath d='M36 10L16 36h14l-2 18 20-26H34l2-18z' fill='%23b6ff3b'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #080a09;
+      --bg-elev: #111412;
+      --card: #141816;
+      --card-2: #1a1f1c;
+      --border: #252c28;
+      --border-soft: rgba(255,255,255,0.08);
+      --text: #f3f7f4;
+      --muted: #98a49c;
+      --dim: #6f7c73;
+      --accent: #b6ff3b;
+      --accent-ink: #081004;
+      --accent-soft: rgba(182, 255, 59, 0.14);
+      --blue: #1d9bf0;
+      --gold: #f5b301;
+      --gold-2: #ffd866;
+      --danger: #ff4f5e;
+      --danger-soft: rgba(255, 79, 94, 0.14);
+      --warn: #f59e0b;
+      --ok: #22c55e;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --nav-h: 68px;
+      --hdr-h: 58px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100%;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% -10%, var(--accent-soft), transparent 40%),
+        var(--bg);
+    }
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    img { max-width: 100%; display: block; }
+    a { color: var(--accent); text-decoration: none; }
+
+    /* Shell */
+    #app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: var(--bg);
+      position: relative;
+      border-left: 1px solid var(--border-soft);
+      border-right: 1px solid var(--border-soft);
+    }
+    @media (max-width: 520px) {
+      #app { border-left: none; border-right: none; }
+    }
+
+    .splash {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+    }
+    .splash-logo {
+      width: 60px; height: 60px; border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: grid; place-items: center;
+      box-shadow: 0 0 32px var(--accent-soft);
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--hdr-h);
+      background: rgba(8, 10, 9, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .pill-beta {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(182,255,59,0.28);
+      white-space: nowrap;
+    }
+    .hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      display: grid; place-items: center;
+      position: relative;
+      color: var(--text);
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .dot-count {
+      position: absolute;
+      top: -3px; right: -3px;
+      min-width: 16px; height: 16px; padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px; font-weight: 800;
+      display: grid; place-items: center;
+    }
+    .share-hdr-btn {
+      padding: 0 11px;
+      height: 34px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Main scroll area */
+    .main {
+      padding: 12px 12px calc(var(--nav-h) + 84px);
+    }
+    .auth-wrap {
+      padding: 20px 16px 110px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Announcement banner */
+    .announce {
+      background: linear-gradient(135deg, var(--accent-soft), rgba(20,24,22,0.95));
+      border: 1px solid rgba(182,255,59,0.28);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .announce-tag {
+      font-size: 10px; font-weight: 800; text-transform: uppercase;
+      color: var(--accent); letter-spacing: 0.05em; display: block; margin-bottom: 2px;
+    }
+
+    /* Bottom Nav */
+    .bnav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 520px;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: rgba(10, 12, 11, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 45;
+    }
+    .bnav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--dim);
+      font-size: 10.5px;
+      font-weight: 700;
+      position: relative;
+    }
+    .bnav-btn.active { color: var(--accent); }
+    .bnav-btn .badge-sm {
+      position: absolute;
+      top: 9px;
+      right: calc(50% - 18px);
+      min-width: 15px; height: 15px; padding: 0 4px;
+      border-radius: 999px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 9px; font-weight: 800;
+      display: grid; place-items: center;
+    }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-tight { padding: 11px 12px; }
+    .card-accent {
+      background: linear-gradient(155deg, var(--accent-soft), var(--card) 58%);
+      border-color: rgba(182,255,59,0.22);
+    }
+    .card-gold {
+      background: linear-gradient(155deg, rgba(245,179,1,0.14), var(--card) 58%);
+      border-color: rgba(245,179,1,0.34);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 750;
+      font-size: 14px;
+      padding: 11px 16px;
+      border-radius: 13px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 11px; font-size: 12.5px; border-radius: 10px; }
+    .btn-xs { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f5b301, #ffd866);
+      color: #1c1300;
+    }
+    .btn-blue {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-ghost {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-danger {
+      background: var(--danger-soft);
+      border: 1px solid rgba(255,79,94,0.35);
+      color: #ff8c96;
+    }
+    .btn-wa {
+      background: #25d366;
+      color: #06210f;
+    }
+
+    /* Inputs */
+    .field { margin-bottom: 11px; }
+    .label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      background: #0d100e;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14.5px;
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-soft);
+    }
+    .textarea { resize: vertical; min-height: 76px; }
+    .handle-preview {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 4px;
+      font-weight: 600;
+      min-height: 16px;
+    }
+    .err-banner {
+      background: var(--danger-soft);
+      border: 1px solid rgba(255,79,94,0.45);
+      color: #ffb3ba;
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .ok-banner {
+      background: rgba(34,197,94,0.14);
+      border: 1px solid rgba(34,197,94,0.38);
+      color: #86efac;
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .info-banner {
+      background: rgba(29,155,240,0.12);
+      border: 1px solid rgba(29,155,240,0.32);
+      color: #93c5fd;
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+    .warn-banner {
+      background: rgba(245,158,11,0.13);
+      border: 1px solid rgba(245,158,11,0.35);
+      color: #fcd34d;
+      border-radius: 11px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    /* Segmented Tabs */
+    .seg {
+      display: flex;
+      background: #0d100e;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 12px;
+    }
+    .seg button {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    /* Chips row */
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Avatars */
+    .avatar {
+      width: 40px; height: 40px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: grid; place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--accent);
+      overflow: hidden;
+      flex-shrink: 0;
+      background-size: cover;
+      background-position: center;
+    }
+    .avatar.org { border-radius: 11px; }
+    .avatar.gold-ring {
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 12px rgba(245,179,1,0.32);
+    }
+    .avatar-lg { width: 76px; height: 76px; font-size: 28px; border-width: 3px; border-color: var(--bg); }
+    .avatar-lg.org { border-radius: 18px; }
+    .avatar-sm { width: 32px; height: 32px; font-size: 12px; }
+    .avatar-sm.org { border-radius: 9px; }
+
+    /* Badges */
+    .vbadge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin-left: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .vbadge-gold { filter: drop-shadow(0 0 4px rgba(245,179,1,0.55)); }
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .role-founder { background: rgba(245,179,1,0.16); color: var(--gold-2); border-color: rgba(245,179,1,0.4); }
+    .role-mod { background: rgba(29,155,240,0.16); color: #7cc4fa; border-color: rgba(29,155,240,0.35); }
+    .role-og { background: var(--accent-soft); color: var(--accent); border-color: rgba(182,255,59,0.35); }
+
+    /* Post card */
+    .post-head {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .post-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .post-name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      font-size: 14.5px;
+      font-weight: 800;
+    }
+    .post-sub {
+      font-size: 12px;
+      color: var(--dim);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .post-body {
+      margin-top: 9px;
+      font-size: 14.5px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .post-img {
+      margin-top: 10px;
+      border-radius: 13px;
+      border: 1px solid var(--border-soft);
+      max-height: 360px;
+      width: 100%;
+      object-fit: cover;
+    }
+    .post-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-soft);
+      gap: 4px;
+    }
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 6px 8px;
+      border-radius: 9px;
+    }
+    .act-btn:active { background: var(--card-2); }
+    .act-btn.liked { color: #ff5d7a; }
+    .act-btn.reposted { color: var(--accent); }
+    .act-btn.saved { color: var(--gold-2); }
+
+    /* Poll */
+    .poll-box { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+    .poll-opt {
+      position: relative;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      overflow: hidden;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: #0d100e;
+      text-align: left;
+      width: 100%;
+    }
+    .poll-opt.picked { border-color: var(--accent); }
+    .poll-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--accent-soft);
+      z-index: 0;
+      transition: width 0.25s ease;
+    }
+    .poll-opt > span { position: relative; z-index: 1; }
+
+    /* Debate */
+    .debate-vs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .debate-btn {
+      padding: 12px 10px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: #0d100e;
+      text-align: center;
+      font-weight: 800;
+      font-size: 13.5px;
+    }
+    .debate-btn.picked-a { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .debate-btn.picked-b { border-color: var(--blue); background: rgba(29,155,240,0.16); color: #8ad0ff; }
+    .meter {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--card-2);
+      display: flex;
+      margin: 8px 0 6px;
+    }
+    .meter-a { background: var(--accent); height: 100%; transition: width 0.25s ease; }
+    .meter-b { background: var(--blue); height: 100%; transition: width 0.25s ease; }
+
+    /* Profile Cover */
+    .cover {
+      height: 118px;
+      border-radius: 16px 16px 0 0;
+      background: linear-gradient(135deg, #162413, #0e1718 55%, #1c190c);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      border: 1px solid var(--border-soft);
+      border-bottom: none;
+    }
+    .profile-card {
+      border-radius: 0 0 16px 16px;
+      padding: 0 14px 14px;
+      margin-top: 0;
+    }
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: -38px;
+      margin-bottom: 10px;
+      gap: 8px;
+      position: relative;
+      z-index: 2;
+    }
+    .stats-row {
+      display: flex;
+      gap: 14px;
+      font-size: 13px;
+      margin-top: 10px;
+      color: var(--muted);
+    }
+    .stats-row strong { color: var(--text); }
+
+    /* Lists / DMs */
+    .row-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .row-item:last-child { border-bottom: none; }
+    .dm-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 0;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+    .bubble {
+      max-width: 82%;
+      padding: 9px 12px;
+      border-radius: 15px;
+      font-size: 14px;
+      word-break: break-word;
+    }
+    .bubble.me {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-bottom-right-radius: 4px;
+      font-weight: 600;
+    }
+    .bubble.them {
+      align-self: flex-start;
+      background: var(--card-2);
+      border: 1px solid var(--border-soft);
+      border-bottom-left-radius: 4px;
+    }
+    .bubble-time {
+      display: block;
+      font-size: 10px;
+      opacity: 0.72;
+      margin-top: 3px;
+      text-align: right;
+    }
+
+    /* Progress bars */
+    .prog-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #0d100e;
+      border: 1px solid var(--border-soft);
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+    .prog-fill.gold { background: linear-gradient(90deg, var(--gold), var(--gold-2)); }
+
+    /* Modal / Drawer */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 90;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    @media (min-width: 560px) {
+      .modal-bg { align-items: center; padding: 16px; }
+    }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      padding: 16px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    }
+    @media (min-width: 560px) {
+      .modal { border-radius: 22px; }
+    }
+    .modal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .modal-title { font-size: 16.5px; font-weight: 800; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: #0d100e;
+      border: 1px solid var(--border-soft);
+      border-radius: 13px;
+      padding: 11px;
+    }
+    .kpi-num { font-size: 21px; font-weight: 850; color: var(--accent); line-height: 1.1; }
+    .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: #141816;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      max-width: 92vw;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
+
+    /* Utility */
+    .flex { display: flex; }
+    .between { display: flex; justify-content: space-between; align-items: center; }
+    .gap-6 { gap: 6px; }
+    .gap-8 { gap: 8px; }
+    .wrap { flex-wrap: wrap; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mb-8 { margin-bottom: 8px; }
+    .muted { color: var(--muted); }
+    .dim { color: var(--dim); }
+    .small { font-size: 12px; }
+    .tiny { font-size: 11px; }
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--muted);
+    }
+    .empty h3 { margin: 8px 0 4px; color: var(--text); font-size: 16px; }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .feature-box {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 11px;
+    }
+    .feature-box strong { display: block; font-size: 13px; margin: 4px 0 2px; }
+    .feature-box span { font-size: 11.5px; color: var(--muted); }
+    .swatch {
+      width: 30px; height: 30px; border-radius: 999px;
+      border: 2px solid transparent;
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.08); }
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border-soft);
+      font-size: 13.5px;
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .stars { display: flex; gap: 6px; font-size: 24px; margin: 4px 0 10px; }
+    .stars button { color: var(--dim); padding: 2px; }
+    .stars button.on { color: var(--gold-2); }
+    .canvas-preview {
+      width: 100%;
+      max-height: 410px;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #000;
+      margin: 8px 0;
+    }
+    .hp-trap {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+    .settings-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 13px;
+      background: #0d100e;
+      border: 1px solid var(--border-soft);
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .settings-item strong { display: block; font-size: 14px; }
+    .settings-item small { color: var(--muted); font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div class="splash">
+      <div class="splash-logo">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none">
+          <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#b6ff3b"/>
+        </svg>
+      </div>
+      <div style="font-size:20px;font-weight:800;">GistDrop Campus Pulse</div>
+      <div style="font-size:13px;color:#98a49c;">Starting up Beta v1…</div>
+    </div>
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var STORE_KEY = "gistdrop_beta_v1_state";
+    var ACCENT_PRESETS = [
+      { id: "lime", name: "Electric Lime", hex: "#b6ff3b", ink: "#081004", soft: "rgba(182,255,59,0.14)" },
+      { id: "sky", name: "Cyber Sky", hex: "#38bdf8", ink: "#04121c", soft: "rgba(56,189,248,0.15)" },
+      { id: "gold", name: "Sunset Gold", hex: "#f5b301", ink: "#1b1200", soft: "rgba(245,179,1,0.16)" },
+      { id: "emerald", name: "Emerald", hex: "#10b981", ink: "#021810", soft: "rgba(16,185,129,0.15)" },
+      { id: "coral", name: "Hot Coral", hex: "#fb7185", ink: "#210409", soft: "rgba(251,113,133,0.15)" }
+    ];
+    var TAGS = ["Gist", "Banter", "Football", "Campus", "Hot Take", "Meme"];
+
+    /* Safe Storage (fallback to memory if WebView blocks localStorage) */
+    var memStore = {};
+    var storageMode = "local";
+    function safeGet(k) {
+      try { return window.localStorage.getItem(k); } catch (e) { storageMode = "memory"; return memStore[k] || null; }
+    }
+    function safeSet(k, v) {
+      try { window.localStorage.setItem(k, v); return true; } catch (e) { storageMode = "memory"; memStore[k] = v; return false; }
+    }
+    function safeDel(k) {
+      try { window.localStorage.removeItem(k); } catch (e) {}
+      delete memStore[k];
+    }
+
+    /* Global Error Failsafe */
+    function showFatal(msg) {
+      var app = document.getElementById("app");
+      if (!app) return;
+      app.innerHTML =
+        '<div class="splash">' +
+        '<div style="font-size:32px;">⚠️</div>' +
+        '<div style="font-size:18px;font-weight:800;">GistDrop hit a startup hiccup</div>' +
+        '<div style="font-size:12.5px;color:#ffb3ba;max-width:340px;word-break:break-word;">' + esc(String(msg || "Unknown error")) + '</div>' +
+        '<button class="btn btn-primary" onclick="try{localStorage.removeItem(\'' + STORE_KEY + '\');}catch(e){}location.reload();">Reset & Reload App</button>' +
+        '</div>';
+    }
+    window.addEventListener("error", function (e) {
+      if (!state || !document.getElementById("app").dataset.ready) showFatal(e.message);
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      if (!state || !document.getElementById("app").dataset.ready) showFatal(e.reason);
+    });
+
+    /* Pure-JS deterministic hash (works offline with zero crypto API dependency) */
+    function simpleHash(str) {
+      var s = "gd::v1::" + String(str || "");
+      var h1 = 0xdeadbeef ^ s.length, h2 = 0x41c6ce57 ^ s.length;
+      for (var i = 0; i < s.length; i++) {
+        var ch = s.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761);
+        h2 = Math.imul(h2 ^ ch, 1597334677);
+      }
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+    }
+
+    function uid(prefix) {
+      return (prefix || "id") + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function sanitizeHandle(raw) {
+      return String(raw || "")
+        .replace(/^@+/, "")
+        .toLowerCase()
+        .replace(/\s+/g, "_")
+        .replace(/[^a-z0-9_]/g, "")
+        .slice(0, 22);
+    }
+
+    function timeAgo(ts) {
+      var diff = Math.max(0, Math.floor((Date.now() - Number(ts || 0)) / 1000));
+      if (diff < 60) return diff <= 5 ? "just now" : diff + "s";
+      if (diff < 3600) return Math.floor(diff / 60) + "m";
+      if (diff < 86400) return Math.floor(diff / 3600) + "h";
+      if (diff < 604800) return Math.floor(diff / 86400) + "d";
+      var d = new Date(ts);
+      return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    }
+
+    function initials(name) {
+      var parts = String(name || "?").trim().split(/\s+/);
+      return ((parts[0] || "?")[0] + (parts[1] ? parts[1][0] : "")).toUpperCase();
+    }
+
+    function defaultState() {
+      return {
+        version: 1,
+        currentUserId: null,
+        founderId: null,
+        adminPinHash: simpleHash("2026"),
+        settings: {
+          themeId: "lime",
+          allowAnon: true,
+          pauseSignups: false,
+          announcementOn: false,
+          announcementText: "Welcome to GistDrop Beta v1! Drop your hot takes and send us your reviews.",
+          founderWhatsapp: "",
+          verifyCriteria: {
+            minPosts: 3,
+            minFollowers: 1,
+            requireBio: true,
+            requireAvatar: false,
+            allowSelfApply: true
+          }
+        },
+        users: [],
+        posts: [],
+        comments: [],
+        dms: [],
+        notifications: [],
+        reports: [],
+        verifyRequests: [],
+        reviews: [],
+        debate: {
+          id: "deb_starter",
+          title: "What is the biggest campus debate right now?",
+          prompt: "Pick a side and back your take in the comments. (Founder can edit this topic anytime in Admin.)",
+          sideA: "Hostel life wins",
+          sideB: "Off-campus wins",
+          votes: {},
+          takes: []
+        }
+      };
+    }
+
+    var state = loadState();
+    function loadState() {
+      var raw = safeGet(STORE_KEY);
+      if (!raw) return defaultState();
+      try {
+        var parsed = JSON.parse(raw);
+        var def = defaultState();
+        parsed.settings = Object.assign(def.settings, parsed.settings || {});
+        parsed.settings.verifyCriteria = Object.assign(def.settings.verifyCriteria, (parsed.settings && parsed.settings.verifyCriteria) || {});
+        parsed.debate = Object.assign(def.debate, parsed.debate || {});
+        ["users","posts","comments","dms","notifications","reports","verifyRequests","reviews"].forEach(function (k) {
+          if (!Array.isArray(parsed[k])) parsed[k] = [];
+        });
+        if (!parsed.adminPinHash) parsed.adminPinHash = def.adminPinHash;
+        return parsed;
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      var ok = safeSet(STORE_KEY, JSON.stringify(state));
+      if (!ok && storageMode === "local") {
+        toast("Storage almost full — try smaller images or export backup.");
+      }
+    }
+
+    /* UI State */
+    var ui = {
+      tab: "feed",
+      feedFilter: "all",
+      authMode: "signup",
+      captchaA: 0,
+      captchaB: 0,
+      authErr: "",
+      authOk: "",
+      exploreQ: "",
+      exploreTag: "",
+      viewUserId: null,
+      profileTab: "drops",
+      dmPeerId: null,
+      modal: null,
+      adminTab: "overview",
+      adminUnlocked: false,
+      draftImg: "",
+      draftPollOn: false,
+      draftTag: "Gist",
+      draftAnon: false,
+      draftText: "",
+      cardDataUrl: "",
+      cardFormat: "status",
+      cardPayload: null,
+      reviewRating: 5
+    };
+    rollCaptcha();
+
+    function rollCaptcha() {
+      ui.captchaA = Math.floor(Math.random() * 6) + 2;
+      ui.captchaB = Math.floor(Math.random() * 6) + 2;
+    }
+
+    function applyTheme() {
+      var preset = ACCENT_PRESETS.filter(function (p) { return p.id === state.settings.themeId; })[0] || ACCENT_PRESETS[0];
+      var root = document.documentElement.style;
+      root.setProperty("--accent", preset.hex);
+      root.setProperty("--accent-ink", preset.ink);
+      root.setProperty("--accent-soft", preset.soft);
+    }
+
+    function getUser(id) {
+      if (!id) return null;
+      for (var i = 0; i < state.users.length; i++) {
+        if (state.users[i].id === id) return state.users[i];
+      }
+      return null;
+    }
+    function me() { return getUser(state.currentUserId); }
+    function isAdmin(u) {
+      u = u || me();
+      if (!u) return false;
+      return u.id === state.founderId || (u.roles || []).indexOf("Founder") !== -1 || (u.roles || []).indexOf("Mod") !== -1;
+    }
+    function isFounder(u) {
+      u = u || me();
+      return !!(u && (u.id === state.founderId || (u.roles || []).indexOf("Founder") !== -1));
+    }
+
+    var toastTimer = null;
+    function toast(msg) {
+      var el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+    }
+
+    function pushNotif(userId, type, text, refId) {
+      if (!userId || userId === state.currentUserId) return;
+      state.notifications.unshift({
+        id: uid("nt"),
+        userId: userId,
+        type: type,
+        text: text,
+        refId: refId || "",
+        read: false,
+        createdAt: Date.now()
+      });
+      if (state.notifications.length > 200) state.notifications.length = 200;
+    }
+
+    /* Crisp Scalloped Verification SVG Badges (X-style) */
+    var SCALLOP_PATH = "M12 1.2l2.3 1.7 2.9-.3 1.2 2.6 2.6 1.2-.3 2.9L22.4 12l-1.7 2.3.3 2.9-2.6 1.2-1.2 2.6-2.9-.3L12 22.8l-2.3-1.7-2.9.3-1.2-2.6-2.6-1.2.3-2.9L1.6 12l1.7-2.3-.3-2.9 2.6-1.2 1.2-2.6 2.9.3L12 1.2z";
+    function badgeSvg(tier, userId, size) {
+      if (!tier || tier === "none") return "";
+      size = size || 16;
+      var gid = "gold_" + Math.random().toString(36).slice(2, 7);
+      var inner = tier === "gold"
+        ? '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe17a"/><stop offset="50%" stop-color="#f5b301"/><stop offset="100%" stop-color="#c98600"/></linearGradient></defs>' +
+          '<path d="' + SCALLOP_PATH + '" fill="url(#' + gid + ')"/>' +
+          '<path d="M9.6 12.2l1.7 1.7 3.6-4" stroke="#2a1c00" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>'
+        : '<path d="' + SCALLOP_PATH + '" fill="#1d9bf0"/>' +
+          '<path d="M9.6 12.2l1.7 1.7 3.6-4" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+      return '<span class="vbadge ' + (tier === "gold" ? "vbadge-gold" : "") + '" role="button" title="' + (tier === "gold" ? "Gold Verified" : "Blue Verified") + '" data-action="badge-info" data-uid="' + esc(userId || "") + '" data-tier="' + esc(tier) + '">' +
+        '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' + inner + '</svg></span>';
+    }
+
+    function rolePills(u) {
+      if (!u || !u.roles || !u.roles.length) return "";
+      return u.roles.map(function (r) {
+        var cls = r === "Founder" ? "role-founder" : r === "Mod" ? "role-mod" : r === "OG" ? "role-og" : "";
+        return '<span class="role-pill ' + cls + '">' + esc(r) + '</span>';
+      }).join("");
+    }
+
+    function avatarHtml(u, cls) {
+      var classes = "avatar " + (cls || "");
+      if (u && u.verifiedTier === "gold" && u.orgSquare) classes += " org";
+      if (u && u.verifiedTier === "gold") classes += " gold-ring";
+      if (u && u.avatarData) {
+        return '<div class="' + classes + '" style="background-image:url(\'' + esc(u.avatarData) + '\')"></div>';
+      }
+      return '<div class="' + classes + '">' + esc(u ? initials(u.name) : "?") + '</div>';
+    }
+
+    function ico(name, size) {
+      size = size || 20;
+      var paths = {
+        bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="currentColor"/>',
+        home: '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/>',
+        search: '<circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" fill="none"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+        flame: '<path d="M12 2c2 4 6 5.5 6 10a6 6 0 1 1-12 0c0-2.5 1.3-4.5 2.5-5.8-.1 1.6.7 2.8 1.5 3.3C10.5 6.8 11 4.4 12 2z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/>',
+        msg: '<path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l1.8-5.2A8.5 8.5 0 1 1 21 11.5z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/>',
+        user: '<circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M4 20c1.4-4 14.6-4 16 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/>',
+        bell: '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9zm-4 12a2 2 0 0 1-4 0" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+        share: '<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+        gear: '<circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="currentColor" stroke-width="1.6" fill="none"/>',
+        shield: '<path d="M12 2l8 4v6c0 5-3.4 9.2-8 10-4.6-.8-8-5-8-10V6l8-4z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/><path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+        heart: '<path d="M12 21s-7.5-4.7-9.5-9.2C1.2 8.7 3.3 5 7 5c2.1 0 3.7 1.2 5 3 1.3-1.8 2.9-3 5-3 3.7 0 5.8 3.7 4.5 6.8C19.5 16.3 12 21 12 21z" stroke="currentColor" stroke-width="1.9" fill="none"/>',
+        heartFill: '<path d="M12 21s-7.5-4.7-9.5-9.2C1.2 8.7 3.3 5 7 5c2.1 0 3.7 1.2 5 3 1.3-1.8 2.9-3 5-3 3.7 0 5.8 3.7 4.5 6.8C19.5 16.3 12 21 12 21z" fill="currentColor"/>',
+        comment: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.8A8 8 0 1 1 21 12z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/>',
+        repeat: '<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+        bookmark: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" stroke="currentColor" stroke-width="1.9" fill="none" stroke-linejoin="round"/>',
+        bookmarkFill: '<path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" fill="currentColor"/>',
+        card: '<rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.9" fill="none"/><path d="M7 9h10M7 13h6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+        x: '<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+        dots: '<circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/>',
+        back: '<path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+        img: '<rect x="3" y="4" width="18" height="16" rx="2.5" stroke="currentColor" stroke-width="1.9" fill="none"/><circle cx="8.5" cy="9" r="1.5" fill="currentColor"/><path d="M21 15l-5-5-9 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
+        poll: '<path d="M5 19V11M12 19V5M19 19v-6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'
+      };
+      return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" aria-hidden="true">' + (paths[name] || "") + '</svg>';
+    }
+
+    /* Image Compression via Canvas (tuned for fast mobile localStorage) */
+    function compressImage(file, maxW, quality, cb) {
+      if (!file || !file.type.match(/^image\//)) { toast("Please pick an image file."); return; }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var scale = Math.min(1, maxW / img.width);
+          var w = Math.max(1, Math.round(img.width * scale));
+          var h = Math.max(1, Math.round(img.height * scale));
+          var c = document.createElement("canvas");
+          c.width = w; c.height = h;
+          var ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          var dataUrl = c.toDataURL("image/jpeg", quality);
+          cb(dataUrl);
+        };
+        img.onerror = function () { toast("Could not load image."); };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* Verification criteria calculator */
+    function calcCriteria(u) {
+      var cr = state.settings.verifyCriteria;
+      var postCount = state.posts.filter(function (p) { return p.authorId === u.id && !p.isAnon; }).length;
+      var folCount = (u.followers || []).length;
+      var hasBio = !!(u.bio && u.bio.trim().length >= 8);
+      var hasAvatar = !!u.avatarData;
+      var checks = [
+        { label: "Drops posted", cur: postCount, req: cr.minPosts, ok: postCount >= cr.minPosts, pct: cr.minPosts ? Math.min(100, Math.round((postCount / cr.minPosts) * 100)) : 100 },
+        { label: "Followers", cur: folCount, req: cr.minFollowers, ok: folCount >= cr.minFollowers, pct: cr.minFollowers ? Math.min(100, Math.round((folCount / cr.minFollowers) * 100)) : 100 }
+      ];
+      if (cr.requireBio) checks.push({ label: "Profile bio (8+ chars)", cur: hasBio ? 1 : 0, req: 1, ok: hasBio, pct: hasBio ? 100 : 0 });
+      if (cr.requireAvatar) checks.push({ label: "Profile photo uploaded", cur: hasAvatar ? 1 : 0, req: 1, ok: hasAvatar, pct: hasAvatar ? 100 : 0 });
+      var allOk = checks.every(function (c) { return c.ok; });
+      return { checks: checks, allOk: allOk };
+    }
+
+    function unreadNotifCount() {
+      var u = me(); if (!u) return 0;
+      return state.notifications.filter(function (n) { return n.userId === u.id && !n.read; }).length;
+    }
+
+    function unreadDmCount() {
+      var u = me(); if (!u) return 0;
+      return state.dms.filter(function (m) { return m.toId === u.id && !m.read; }).length;
+    }
+
+    /* =============== RENDER =============== */
+    function render() {
+      applyTheme();
+      var app = document.getElementById("app");
+      app.dataset.ready = "1";
+      var current = me();
+
+      if (!current) {
+        app.innerHTML = renderAuth() + (ui.modal ? renderModal() : "");
+        bindAuthLive();
+        return;
+      }
+
+      if (current.banned && !isFounder(current)) {
+        app.innerHTML =
+          '<div class="splash">' +
+          '<div style="font-size:36px;">🚫</div>' +
+          '<div style="font-size:20px;font-weight:800;">Account Suspended</div>' +
+          '<div class="muted small" style="max-width:300px;">This account was suspended by the GistDrop Admin team.</div>' +
+          '<button class="btn btn-ghost" data-action="logout">Switch Account</button>' +
+          '</div>';
+        return;
+      }
+
+      var bodyHtml = "";
+      if (ui.tab === "feed") bodyHtml = renderFeed(current);
+      else if (ui.tab === "explore") bodyHtml = renderExplore(current);
+      else if (ui.tab === "debate") bodyHtml = renderDebate(current);
+      else if (ui.tab === "dms") bodyHtml = renderDMs(current);
+      else if (ui.tab === "profile") bodyHtml = renderProfile(current, ui.viewUserId ? (getUser(ui.viewUserId) || current) : current);
+
+      var unreadN = unreadNotifCount();
+      var unreadD = unreadDmCount();
+
+      app.innerHTML =
+        '<header class="topbar">' +
+          '<div class="brand" role="button" data-action="go-tab" data-tab="feed">' +
+            '<span class="brand-icon">' + ico("bolt", 18) + '</span>' +
+            '<span>GistDrop</span>' +
+          '</div>' +
+          '<button class="pill-beta" data-action="open-modal" data-modal="beta-info">BETA v1</button>' +
+          '<div class="hdr-actions">' +
+            '<button class="share-hdr-btn" data-action="open-modal" data-modal="invite">' + ico("share", 14) + '<span>Share</span></button>' +
+            '<button class="icon-btn" aria-label="Notifications" data-action="open-modal" data-modal="notifs">' +
+              ico("bell", 18) +
+              (unreadN ? '<span class="dot-count">' + (unreadN > 9 ? "9+" : unreadN) + '</span>' : '') +
+            '</button>' +
+          '</div>' +
+        '</header>' +
+        '<main class="main">' +
+          (state.settings.announcementOn && state.settings.announcementText
+            ? '<div class="announce"><div>' + ico("bolt", 16) + '</div><div><span class="announce-tag">Founder Announcement</span>' + esc(state.settings.announcementText) + '</div></div>'
+            : '') +
+          bodyHtml +
+        '</main>' +
+        '<nav class="bnav">' +
+          bnavBtn("feed", "home", "Feed", 0) +
+          bnavBtn("explore", "search", "Explore", 0) +
+          bnavBtn("debate", "flame", "Debate", 0) +
+          bnavBtn("dms", "msg", "DMs", unreadD) +
+          bnavBtn("profile", "user", "Profile", 0) +
+        '</nav>' +
+        (ui.modal ? renderModal() : "");
+
+      if (ui.modal === "card" && ui.cardPayload) {
+        setTimeout(drawCardCanvas, 30);
+      }
+      if (ui.tab === "dms" && ui.dmPeerId) {
+        var box = document.getElementById("dm-scroll");
+        if (box) box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    function bnavBtn(tab, icon, label, count) {
+      return '<button class="bnav-btn ' + (ui.tab === tab ? "active" : "") + '" data-action="go-tab" data-tab="' + tab + '">' +
+        ico(icon, 21) +
+        '<span>' + label + '</span>' +
+        (count ? '<span class="badge-sm">' + (count > 9 ? "9+" : count) + '</span>' : '') +
+        '</button>';
+    }
+
+    /* =============== AUTH VIEW =============== */
+    function renderAuth() {
+      var hasUsers = state.users.length > 0;
+      return '<div class="auth-wrap">' +
+        '<div class="between">' +
+          '<div class="brand"><span class="brand-icon">' + ico("bolt", 18) + '</span><span>GistDrop</span></div>' +
+          '<button class="pill-beta" data-action="open-modal" data-modal="beta-info">BETA v1 • LOCAL</button>' +
+        '</div>' +
+
+        '<div class="card card-accent" style="margin-bottom:0;padding:18px 16px;">' +
+          '<div style="font-size:25px;font-weight:850;letter-spacing:-0.03em;line-height:1.15;">Campus banter, debates & verified flex.</div>' +
+          '<p class="muted small" style="margin:8px 0 0;">Zero bots. Zero fake seed chats. Turn any drop into a sleek 1080×1920 WhatsApp Status card in one tap.</p>' +
+        '</div>' +
+
+        '<div class="feature-grid">' +
+          '<div class="feature-box">' + ico("flame", 18) + '<strong>Daily Debates</strong><span>Pick sides & spark campus takes</span></div>' +
+          '<div class="feature-box">' + badgeSvg("gold", "", 18) + '<strong>Blue & Gold Badges</strong><span>Admin-controlled verification</span></div>' +
+          '<div class="feature-box">' + ico("card", 18) + '<strong>Status Card Studio</strong><span>1080×1920 WhatsApp ready</span></div>' +
+          '<div class="feature-box">' + ico("shield", 18) + '<strong>Anti-Bot Shield</strong><span>Human check & founder controls</span></div>' +
+        '</div>' +
+
+        '<div class="card" style="margin-bottom:0;">' +
+          '<div class="seg">' +
+            '<button class="' + (ui.authMode === "signup" ? "active" : "") + '" data-action="auth-mode" data-mode="signup">Create Account</button>' +
+            '<button class="' + (ui.authMode === "login" ? "active" : "") + '" data-action="auth-mode" data-mode="login">Sign In</button>' +
+          '</div>' +
+
+          (state.settings.pauseSignups && ui.authMode === "signup"
+            ? '<div class="warn-banner">New signups are paused by the Founder right now. Existing users can still Sign In.</div>'
+            : '') +
+
+          (ui.authMode === "signup" ? renderSignupForm() : renderLoginForm(hasUsers)) +
+        '</div>' +
+
+        '<div style="text-align:center;font-size:12px;color:var(--dim);padding-bottom:12px;">' +
+          'Fast offline Beta v1 · No Google login required · ' +
+          '<button style="color:var(--accent);font-weight:700;font-size:12px;" data-action="open-modal" data-modal="rules">Community Rules & Privacy</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderSignupForm() {
+      return '<form id="signup-form" autocomplete="off">' +
+        '<input type="text" name="website" class="hp-trap" tabindex="-1" autocomplete="off" />' +
+        '<div class="field">' +
+          '<div class="label"><span>Display Name</span><span class="dim">e.g. Victor</span></div>' +
+          '<input class="input" name="name" id="su-name" placeholder="Your campus name" maxlength="40" required />' +
+        '</div>' +
+        '<div class="field">' +
+          '<div class="label"><span>@handle</span><span class="dim">auto-cleaned live</span></div>' +
+          '<input class="input" name="handle" id="su-handle" placeholder="@vicsmatters" maxlength="26" required />' +
+          '<div class="handle-preview" id="su-handle-prev"></div>' +
+        '</div>' +
+        '<div class="field">' +
+          '<div class="label"><span>Department / Vibe</span><span class="dim">optional</span></div>' +
+          '<input class="input" name="dept" id="su-dept" placeholder="e.g. Computer Science, 100L" maxlength="48" />' +
+        '</div>' +
+        '<div class="field">' +
+          '<div class="label"><span>Passcode (4+ chars)</span><span class="dim">saved locally on this phone</span></div>' +
+          '<input class="input" type="password" name="pass" id="su-pass" placeholder="Create a passcode" minlength="4" maxlength="40" required />' +
+        '</div>' +
+        '<div class="field">' +
+          '<div class="label"><span>Anti-Bot Human Check</span><button type="button" class="tiny" style="color:var(--accent);font-weight:700;" data-action="roll-captcha">New question</button></div>' +
+          '<div class="flex gap-8" style="align-items:center;">' +
+            '<div style="background:#0d100e;border:1px solid var(--border);border-radius:12px;padding:11px 14px;font-weight:800;white-space:nowrap;">' + ui.captchaA + ' + ' + ui.captchaB + ' = ?</div>' +
+            '<input class="input" type="number" inputmode="numeric" name="captcha" id="su-cap" placeholder="Answer" required />' +
+          '</div>' +
+        '</div>' +
+        (ui.authErr ? '<div class="err-banner">' + esc(ui.authErr) + '</div>' : '') +
+        (ui.authOk ? '<div class="ok-banner">' + esc(ui.authOk) + '</div>' : '') +
+        '<button class="btn btn-primary btn-block" type="submit" ' + (state.settings.pauseSignups ? "disabled" : "") + '>Enter GistDrop ' + ico("bolt", 16) + '</button>' +
+      '</form>';
+    }
+
+    function renderLoginForm(hasUsers) {
+      return '<form id="login-form" autocomplete="off">' +
+        (!hasUsers ? '<div class="info-banner">No accounts saved on this phone yet. Switch to <strong>Create Account</strong> to join first!</div>' : '') +
+        '<div class="field">' +
+          '<div class="label"><span>@handle</span></div>' +
+          '<input class="input" name="handle" id="li-handle" placeholder="@vicsmatters" required />' +
+        '</div>' +
+        '<div class="field">' +
+          '<div class="label"><span>Passcode</span></div>' +
+          '<input class="input" type="password" name="pass" id="li-pass" placeholder="Enter your passcode" required />' +
+        '</div>' +
+        (ui.authErr ? '<div class="err-banner">' + esc(ui.authErr) + '</div>' : '') +
+        '<button class="btn btn-primary btn-block" type="submit">Sign In</button>' +
+        (hasUsers ? '<div class="mt-12"><div class="label"><span>Accounts on this phone</span></div><div class="flex wrap gap-6">' +
+          state.users.map(function (u) {
+            return '<button type="button" class="chip" data-action="fill-handle" data-handle="' + esc(u.handle) + '">@' + esc(u.handle) + '</button>';
+          }).join("") + '</div></div>' : '') +
+      '</form>';
+    }
+
+    function bindAuthLive() {
+      var h = document.getElementById("su-handle");
+      var p = document.getElementById("su-handle-prev");
+      if (h && p) {
+        var upd = function () {
+          var clean = sanitizeHandle(h.value);
+          p.textContent = h.value.trim() ? (clean.length >= 3 ? "Your handle: @" + clean : "Use at least 3 letters/numbers") : "";
+        };
+        h.addEventListener("input", upd);
+        upd();
+      }
+    }
+
+    /* =============== FEED =============== */
+    function renderFeed(current) {
+      var composer =
+        '<div class="card">' +
+          '<div class="flex gap-8" style="align-items:flex-start;">' +
+            avatarHtml(current, "avatar-sm") +
+            '<div style="flex:1;min-width:0;">' +
+              '<textarea id="draft-text" class="textarea" style="min-height:66px;border-color:var(--border-soft);" placeholder="Drop campus gist, football banter, or a hot take..." maxlength="500">' + esc(ui.draftText) + '</textarea>' +
+              (ui.draftImg ? '<div style="position:relative;margin-top:8px;"><img src="' + esc(ui.draftImg) + '" class="post-img" style="max-height:220px;"/><button type="button" class="icon-btn" style="position:absolute;top:8px;right:8px;width:30px;height:30px;" data-action="clear-draft-img">' + ico("x", 15) + '</button></div>' : '') +
+              (ui.draftPollOn ? '<div class="card card-tight mt-8" style="margin-bottom:0;background:#0d100e;">' +
+                '<div class="label"><span>Quick Poll Options</span><button type="button" class="tiny" style="color:var(--danger);" data-action="toggle-poll">Remove</button></div>' +
+                '<input class="input mb-8" id="poll-1" placeholder="Option 1" maxlength="60" style="padding:8px 10px;font-size:13px;" />' +
+                '<input class="input mb-8" id="poll-2" placeholder="Option 2" maxlength="60" style="padding:8px 10px;font-size:13px;" />' +
+                '<input class="input" id="poll-3" placeholder="Option 3 (optional)" maxlength="60" style="padding:8px 10px;font-size:13px;" />' +
+              '</div>' : '') +
+              '<div class="between wrap gap-6 mt-8">' +
+                '<div class="flex gap-6 wrap" style="align-items:center;">' +
+                  '<label class="btn btn-ghost btn-xs" style="cursor:pointer;">' + ico("img", 14) + ' Photo<input type="file" accept="image/*" id="draft-img-file" hidden /></label>' +
+                  '<button type="button" class="btn btn-ghost btn-xs" data-action="toggle-poll">' + ico("poll", 14) + ' Poll</button>' +
+                  '<select id="draft-tag" class="select" style="width:auto;padding:5px 8px;font-size:11.5px;border-radius:8px;">' +
+                    TAGS.map(function (t) { return '<option value="' + t + '" ' + (ui.draftTag === t ? "selected" : "") + '>' + t + '</option>'; }).join("") +
+                  '</select>' +
+                  (state.settings.allowAnon
+                    ? '<button type="button" class="btn btn-xs ' + (ui.draftAnon ? "btn-primary" : "btn-outline") + '" data-action="toggle-anon">' + (ui.draftAnon ? "Anon ON" : "Anon") + '</button>'
+                    : '') +
+                '</div>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="publish-post">Drop it</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+
+      var filters = '<div class="chips">' +
+        [["all","For You"],["following","Following"],["polls","Polls"],["verified","Verified"],["anon","Anonymous"]].map(function (f) {
+          return '<button class="chip ' + (ui.feedFilter === f[0] ? "active" : "") + '" data-action="feed-filter" data-filter="' + f[0] + '">' + f[1] + '</button>';
+        }).join("") + '</div>';
+
+      var posts = state.posts.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+      if (ui.feedFilter === "following") {
+        posts = posts.filter(function (p) { return !p.isAnon && ((current.following || []).indexOf(p.authorId) !== -1 || p.authorId === current.id); });
+      } else if (ui.feedFilter === "polls") {
+        posts = posts.filter(function (p) { return !!p.poll; });
+      } else if (ui.feedFilter === "verified") {
+        posts = posts.filter(function (p) { var u = getUser(p.authorId); return !p.isAnon && u && u.verifiedTier && u.verifiedTier !== "none"; });
+      } else if (ui.feedFilter === "anon") {
+        posts = posts.filter(function (p) { return !!p.isAnon; });
+      }
+
+      if (!posts.length) {
+        return composer + filters +
+          '<div class="card empty">' +
+            '<div style="font-size:32px;">⚡</div>' +
+            '<h3>' + (state.posts.length ? "Nothing in this filter yet" : "The feed is a clean slate") + '</h3>' +
+            '<p class="small">' + (state.posts.length ? "Try switching filters or posting a new drop above." : "No fake posts here. Drop the very first gist above or jump into today's Daily Debate!") + '</p>' +
+            '<div class="flex gap-8" style="justify-content:center;margin-top:10px;">' +
+              '<button class="btn btn-ghost btn-sm" data-action="go-tab" data-tab="debate">Open Daily Debate</button>' +
+              (!state.founderId ? '<button class="btn btn-gold btn-sm" data-action="open-modal" data-modal="admin-claim">Claim Founder</button>' : '') +
+            '</div>' +
+          '</div>';
+      }
+
+      return composer + filters + posts.map(function (p) { return renderPostCard(p, current); }).join("");
+    }
+
+    function renderPostCard(p, current) {
+      var author = p.isAnon ? null : getUser(p.authorId);
+      var liked = (p.likes || []).indexOf(current.id) !== -1;
+      var reposted = (p.reposts || []).indexOf(current.id) !== -1;
+      var saved = (current.savedPosts || []).indexOf(p.id) !== -1;
+      var cCount = state.comments.filter(function (c) { return c.postId === p.id; }).length;
+      var canDel = p.authorId === current.id || isAdmin(current);
+
+      var pollHtml = "";
+      if (p.poll && Array.isArray(p.poll.options)) {
+        var votes = p.poll.votes || {};
+        var total = Object.keys(votes).length;
+        var myVote = votes[current.id];
+        pollHtml = '<div class="poll-box">' +
+          p.poll.options.map(function (opt, idx) {
+            var count = Object.keys(votes).filter(function (uidKey) { return votes[uidKey] === idx; }).length;
+            var pct = total ? Math.round((count / total) * 100) : 0;
+            return '<button class="poll-opt ' + (myVote === idx ? "picked" : "") + '" data-action="vote-poll" data-pid="' + esc(p.id) + '" data-idx="' + idx + '">' +
+              (myVote != null || total > 0 ? '<div class="poll-bar" style="width:' + pct + '%;"></div>' : '') +
+              '<span>' + esc(opt) + '</span>' +
+              '<span class="small muted">' + (myVote != null ? pct + "%" : "") + '</span>' +
+            '</button>';
+          }).join("") +
+          '<div class="tiny dim">' + total + ' vote' + (total === 1 ? "" : "s") + '</div>' +
+        '</div>';
+      }
+
+      return '<article class="card">' +
+        '<div class="post-head">' +
+          (p.isAnon
+            ? '<div class="avatar avatar-sm" style="color:var(--muted);">?</div>'
+            : '<button data-action="view-user" data-uid="' + esc(p.authorId) + '" style="padding:0;">' + avatarHtml(author, "avatar-sm") + '</button>') +
+          '<div class="post-meta">' +
+            '<div class="between" style="align-items:flex-start;gap:6px;">' +
+              '<div>' +
+                '<div class="post-name-row">' +
+                  (p.isAnon
+                    ? '<span>Anonymous Student</span>'
+                    : '<button data-action="view-user" data-uid="' + esc(p.authorId) + '" style="font-weight:800;padding:0;">' + esc(author ? author.name : "Deleted User") + '</button>' +
+                      (author ? badgeSvg(author.verifiedTier, author.id, 15) + rolePills(author) : '')) +
+                '</div>' +
+                '<div class="post-sub">' +
+                  '<span>' + (p.isAnon ? "@hidden" : "@" + esc(author ? author.handle : "user")) + '</span>' +
+                  '<span>·</span><span>' + timeAgo(p.createdAt) + '</span>' +
+                  (p.tag ? '<span>·</span><span style="color:var(--accent);font-weight:700;">#' + esc(p.tag) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<button class="icon-btn" style="width:30px;height:30px;border:none;background:transparent;" data-action="post-menu" data-pid="' + esc(p.id) + '" data-candel="' + (canDel ? "1" : "0") + '">' + ico("dots", 18) + '</button>' +
+            '</div>' +
+            (p.text ? '<div class="post-body">' + esc(p.text) + '</div>' : '') +
+            (p.image ? '<img src="' + esc(p.image) + '" class="post-img" alt="Post image"/>' : '') +
+            pollHtml +
+            '<div class="post-actions">' +
+              '<button class="act-btn ' + (liked ? "liked" : "") + '" data-action="like-post" data-pid="' + esc(p.id) + '">' + ico(liked ? "heartFill" : "heart", 17) + '<span>' + (p.likes || []).length + '</span></button>' +
+              '<button class="act-btn" data-action="open-comments" data-pid="' + esc(p.id) + '">' + ico("comment", 17) + '<span>' + cCount + '</span></button>' +
+              '<button class="act-btn ' + (reposted ? "reposted" : "") + '" data-action="repost" data-pid="' + esc(p.id) + '">' + ico("repeat", 17) + '<span>' + (p.reposts || []).length + '</span></button>' +
+              '<button class="act-btn ' + (saved ? "saved" : "") + '" data-action="save-post" data-pid="' + esc(p.id) + '">' + ico(saved ? "bookmarkFill" : "bookmark", 17) + '</button>' +
+              '<button class="act-btn" data-action="open-card-post" data-pid="' + esc(p.id) + '" title="WhatsApp Status Card">' + ico("card", 17) + '<span>Card</span></button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    /* =============== EXPLORE =============== */
+    function renderExplore(current) {
+      var q = ui.exploreQ.trim().toLowerCase();
+      var tagCounts = {};
+      state.posts.forEach(function (p) { if (p.tag) tagCounts[p.tag] = (tagCounts[p.tag] || 0) + 1; });
+
+      var users = state.users.slice().sort(function (a, b) {
+        var scoreA = (a.verifiedTier === "gold" ? 100 : a.verifiedTier === "blue" ? 50 : 0) + (a.followers || []).length;
+        var scoreB = (b.verifiedTier === "gold" ? 100 : b.verifiedTier === "blue" ? 50 : 0) + (b.followers || []).length;
+        return scoreB - scoreA;
+      });
+      if (q) {
+        users = users.filter(function (u) {
+          return (u.name || "").toLowerCase().indexOf(q) !== -1 ||
+            (u.handle || "").toLowerCase().indexOf(q) !== -1 ||
+            (u.dept || "").toLowerCase().indexOf(q) !== -1;
+        });
+      }
+
+      var matchingPosts = state.posts.filter(function (p) {
+        if (ui.exploreTag && p.tag !== ui.exploreTag) return false;
+        if (!q) return !!ui.exploreTag;
+        return (p.text || "").toLowerCase().indexOf(q) !== -1 || (p.tag || "").toLowerCase().indexOf(q) !== -1;
+      });
+
+      return '<div class="card">' +
+          '<input class="input" id="explore-q" value="' + esc(ui.exploreQ) + '" placeholder="Search @handles, names, departments, or gist…" />' +
+          '<div class="chips mt-8" style="margin-bottom:0;">' +
+            '<button class="chip ' + (!ui.exploreTag ? "active" : "") + '" data-action="explore-tag" data-tag="">All Topics</button>' +
+            TAGS.map(function (t) {
+              return '<button class="chip ' + (ui.exploreTag === t ? "active" : "") + '" data-action="explore-tag" data-tag="' + t + '">#' + t + (tagCounts[t] ? " (" + tagCounts[t] + ")" : "") + '</button>';
+            }).join("") +
+          '</div>' +
+        '</div>' +
+
+        '<div class="card">' +
+          '<div class="between mb-8"><strong>Campus Directory</strong><span class="tiny muted">' + users.length + ' account' + (users.length === 1 ? "" : "s") + '</span></div>' +
+          (users.length ? users.map(function (u) {
+            var isMe = u.id === current.id;
+            var fol = (current.following || []).indexOf(u.id) !== -1;
+            return '<div class="row-item">' +
+              '<button data-action="view-user" data-uid="' + esc(u.id) + '" style="padding:0;">' + avatarHtml(u, "") + '</button>' +
+              '<div style="flex:1;min-width:0;">' +
+                '<div class="post-name-row"><button data-action="view-user" data-uid="' + esc(u.id) + '" style="font-weight:800;padding:0;">' + esc(u.name) + '</button>' + badgeSvg(u.verifiedTier, u.id, 15) + '</div>' +
+                '<div class="small muted">@' + esc(u.handle) + (u.dept ? " · " + esc(u.dept) : "") + '</div>' +
+              '</div>' +
+              (!isMe
+                ? '<button class="btn btn-xs ' + (fol ? "btn-outline" : "btn-primary") + '" data-action="toggle-follow" data-uid="' + esc(u.id) + '">' + (fol ? "Following" : "Follow") + '</button>'
+                : '<span class="tiny dim">You</span>') +
+            '</div>';
+          }).join("") : '<div class="small muted">No matching accounts found.</div>') +
+        '</div>' +
+
+        (matchingPosts.length
+          ? '<div class="small muted mb-8" style="font-weight:700;">Matching Drops (' + matchingPosts.length + ')</div>' +
+            matchingPosts.map(function (p) { return renderPostCard(p, current); }).join("")
+          : (q || ui.exploreTag ? '<div class="card empty"><h3>No matching drops</h3><p class="small">Try a different keyword or tag.</p></div>' : ''));
+    }
+
+    /* =============== DEBATE =============== */
+    function renderDebate(current) {
+      var d = state.debate;
+      var votes = d.votes || {};
+      var keys = Object.keys(votes);
+      var aCount = keys.filter(function (k) { return votes[k] === "A"; }).length;
+      var bCount = keys.filter(function (k) { return votes[k] === "B"; }).length;
+      var total = aCount + bCount;
+      var pctA = total ? Math.round((aCount / total) * 100) : 50;
+      var pctB = total ? 100 - pctA : 50;
+      var myPick = votes[current.id] || "";
+
+      var takes = (d.takes || []).slice().sort(function (x, y) { return y.createdAt - x.createdAt; });
+
+      return '<div class="card card-accent">' +
+          '<div class="between mb-8">' +
+            '<span class="pill-beta">DAILY CAMPUS DEBATE</span>' +
+            (isAdmin(current) ? '<button class="btn btn-ghost btn-xs" data-action="open-admin-tab" data-atab="debate">Edit Topic</button>' : '') +
+          '</div>' +
+          '<h2 style="margin:6px 0 6px;font-size:20px;line-height:1.2;">' + esc(d.title) + '</h2>' +
+          '<p class="small muted" style="margin:0;">' + esc(d.prompt) + '</p>' +
+
+          '<div class="debate-vs">' +
+            '<button class="debate-btn ' + (myPick === "A" ? "picked-a" : "") + '" data-action="vote-debate" data-side="A">' + esc(d.sideA) + '<div class="small" style="margin-top:4px;opacity:0.85;">' + aCount + ' (' + (total ? pctA : 0) + '%)</div></button>' +
+            '<button class="debate-btn ' + (myPick === "B" ? "picked-b" : "") + '" data-action="vote-debate" data-side="B">' + esc(d.sideB) + '<div class="small" style="margin-top:4px;opacity:0.85;">' + bCount + ' (' + (total ? pctB : 0) + '%)</div></button>' +
+          '</div>' +
+
+          '<div class="meter"><div class="meter-a" style="width:' + pctA + '%;"></div><div class="meter-b" style="width:' + pctB + '%;"></div></div>' +
+          '<div class="between small muted"><span>' + total + ' total vote' + (total === 1 ? "" : "s") + '</span><button class="btn btn-ghost btn-xs" data-action="open-card-debate">' + ico("card", 14) + ' Status Card</button></div>' +
+        '</div>' +
+
+        '<div class="card">' +
+          '<div class="label"><span>Drop your argument</span><span class="dim">' + (myPick ? "Side " + myPick + " selected" : "Pick a side first") + '</span></div>' +
+          '<textarea class="textarea" id="debate-take" placeholder="Defend your side cleanly…" maxlength="300" style="min-height:62px;"></textarea>' +
+          '<div class="flex mt-8" style="justify-content:flex-end;"><button class="btn btn-primary btn-sm" data-action="post-take">Post Take</button></div>' +
+        '</div>' +
+
+        (takes.length
+          ? takes.map(function (t) {
+              var u = getUser(t.userId);
+              return '<div class="card card-tight">' +
+                '<div class="between">' +
+                  '<div class="post-name-row" style="font-size:13.5px;">' +
+                    '<button data-action="view-user" data-uid="' + esc(t.userId) + '" style="font-weight:800;padding:0;">' + esc(u ? u.name : "User") + '</button>' +
+                    (u ? badgeSvg(u.verifiedTier, u.id, 14) : "") +
+                    '<span class="role-pill" style="color:' + (t.side === "A" ? "var(--accent)" : "#8ad0ff") + ';">' + esc(t.side === "A" ? d.sideA : d.sideB) + '</span>' +
+                  '</div>' +
+                  '<span class="tiny dim">' + timeAgo(t.createdAt) + '</span>' +
+                '</div>' +
+                '<div class="small" style="margin-top:6px;white-space:pre-wrap;">' + esc(t.text) + '</div>' +
+                (isAdmin(current) || t.userId === current.id
+                  ? '<div style="text-align:right;margin-top:4px;"><button class="tiny" style="color:var(--danger);" data-action="del-take" data-tid="' + esc(t.id) + '">Delete</button></div>'
+                  : '') +
+              '</div>';
+            }).join("")
+          : '<div class="card empty"><h3>No takes yet</h3><p class="small">Vote above and post the first argument.</p></div>');
+    }
+
+    /* =============== DMs =============== */
+    function renderDMs(current) {
+      if (ui.dmPeerId) {
+        var peer = getUser(ui.dmPeerId);
+        if (!peer) { ui.dmPeerId = null; return renderDMs(current); }
+        var changed = false;
+        var thread = state.dms.filter(function (m) {
+          var hit = (m.fromId === current.id && m.toId === peer.id) || (m.fromId === peer.id && m.toId === current.id);
+          if (hit && m.toId === current.id && !m.read) { m.read = true; changed = true; }
+          return hit;
+        }).sort(function (a, b) { return a.createdAt - b.createdAt; });
+        if (changed) saveState();
+
+        return '<div class="card">' +
+          '<div class="between" style="padding-bottom:10px;border-bottom:1px solid var(--border-soft);">' +
+            '<div class="flex gap-8" style="align-items:center;">' +
+              '<button class="icon-btn" style="width:32px;height:32px;" data-action="dm-back">' + ico("back", 17) + '</button>' +
+              avatarHtml(peer, "avatar-sm") +
+              '<div>' +
+                '<div class="post-name-row" style="font-size:14px;">' + esc(peer.name) + badgeSvg(peer.verifiedTier, peer.id, 14) + '</div>' +
+                '<div class="tiny muted">@' + esc(peer.handle) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<button class="btn btn-ghost btn-xs" data-action="view-user" data-uid="' + esc(peer.id) + '">Profile</button>' +
+          '</div>' +
+          '<div class="dm-thread" id="dm-scroll">' +
+            (thread.length ? thread.map(function (m) {
+              var mine = m.fromId === current.id;
+              return '<div class="bubble ' + (mine ? "me" : "them") + '">' + esc(m.text) + '<span class="bubble-time">' + timeAgo(m.createdAt) + '</span></div>';
+            }).join("") : '<div class="empty small">Start the conversation with ' + esc(peer.name) + '!</div>') +
+          '</div>' +
+          '<form id="dm-form" class="flex gap-8 mt-8">' +
+            '<input class="input" id="dm-input" placeholder="Message @' + esc(peer.handle) + '…" maxlength="500" style="padding:10px 12px;" required />' +
+            '<button class="btn btn-primary btn-sm" type="submit">Send</button>' +
+          '</form>' +
+        '</div>';
+      }
+
+      var others = state.users.filter(function (u) { return u.id !== current.id; });
+      var peerMap = {};
+      state.dms.forEach(function (m) {
+        if (m.fromId === current.id || m.toId === current.id) {
+          var oid = m.fromId === current.id ? m.toId : m.fromId;
+          if (!peerMap[oid] || m.createdAt > peerMap[oid].createdAt) peerMap[oid] = m;
+        }
+      });
+      var convos = Object.keys(peerMap).sort(function (a, b) { return peerMap[b].createdAt - peerMap[a].createdAt; });
+
+      return '<div class="card">' +
+          '<div class="between mb-8"><strong>Messages</strong><span class="tiny muted">1-on-1 local beta chats</span></div>' +
+          (convos.length ? convos.map(function (pid) {
+            var peer = getUser(pid); if (!peer) return "";
+            var last = peerMap[pid];
+            var unread = state.dms.filter(function (m) { return m.fromId === pid && m.toId === current.id && !m.read; }).length;
+            return '<button class="row-item" style="width:100%;text-align:left;" data-action="open-dm" data-uid="' + esc(pid) + '">' +
+              avatarHtml(peer, "") +
+              '<div style="flex:1;min-width:0;">' +
+                '<div class="between"><span class="post-name-row" style="font-size:14px;">' + esc(peer.name) + badgeSvg(peer.verifiedTier, peer.id, 14) + '</span><span class="tiny dim">' + timeAgo(last.createdAt) + '</span></div>' +
+                '<div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (last.fromId === current.id ? "You: " : "") + esc(last.text) + '</div>' +
+              '</div>' +
+              (unread ? '<span class="dot-count" style="position:static;">' + unread + '</span>' : '') +
+            '</button>';
+          }).join("") : '<div class="empty"><div style="font-size:28px;">💬</div><h3>No messages yet</h3><p class="small">Zero fake chats here. Create a second test account in Settings → Switch Account to test live DMs on this phone!</p></div>') +
+        '</div>' +
+
+        '<div class="card">' +
+          '<div class="label"><span>Start a New Chat</span></div>' +
+          (others.length ? others.map(function (u) {
+            return '<div class="row-item">' +
+              avatarHtml(u, "avatar-sm") +
+              '<div style="flex:1;min-width:0;"><div class="post-name-row" style="font-size:13.5px;">' + esc(u.name) + badgeSvg(u.verifiedTier, u.id, 14) + '</div><div class="tiny muted">@' + esc(u.handle) + '</div></div>' +
+              '<button class="btn btn-primary btn-xs" data-action="open-dm" data-uid="' + esc(u.id) + '">Message</button>' +
+            '</div>';
+          }).join("") : '<div class="small muted">No other accounts on this phone yet. Tap <strong>Profile → Settings → Switch / Add Account</strong> to add another profile for testing.</div>') +
+        '</div>';
+    }
+
+    /* =============== PROFILE (X + FB Hybrid) =============== */
+    function renderProfile(current, target) {
+      var isMe = target.id === current.id;
+      var fol = (current.following || []).indexOf(target.id) !== -1;
+      var userPosts = state.posts.filter(function (p) { return p.authorId === target.id && !p.isAnon; });
+      var mediaPosts = userPosts.filter(function (p) { return !!p.image; });
+      var likedPosts = state.posts.filter(function (p) { return (p.likes || []).indexOf(target.id) !== -1; });
+      var savedPosts = isMe ? state.posts.filter(function (p) { return (current.savedPosts || []).indexOf(p.id) !== -1; }) : [];
+
+      var list = ui.profileTab === "media" ? mediaPosts : ui.profileTab === "likes" ? likedPosts : ui.profileTab === "saved" ? savedPosts : userPosts;
+      list = list.slice().sort(function (a, b) { return b.createdAt - a.createdAt; });
+
+      var hasInvite = isMe && target.verifyInvite && (!target.verifiedTier || target.verifiedTier === "none" || target.verifiedTier !== target.verifyInvite.tier);
+
+      return (!isMe ? '<div class="mb-8"><button class="btn btn-ghost btn-xs" data-action="back-my-profile">' + ico("back", 14) + ' Back to my profile</button></div>' : '') +
+        (hasInvite
+          ? '<div class="card card-gold"><div class="between gap-8"><div><strong>🎉 You received a ' + (target.verifyInvite.tier === "gold" ? "Gold" : "Blue") + ' Verification Invite!</strong><div class="small muted">Open Settings → Verification Center to claim it now.</div></div><button class="btn btn-gold btn-xs" data-action="open-modal" data-modal="verify-center">Claim</button></div></div>'
+          : '') +
+
+        '<div class="cover" style="' + (target.coverData ? "background-image:url('" + esc(target.coverData) + "');" : "") + '"></div>' +
+        '<div class="card profile-card">' +
+          '<div class="profile-top">' +
+            avatarHtml(target, "avatar-lg") +
+            '<div class="flex gap-6 wrap" style="justify-content:flex-end;">' +
+              (isMe
+                ? '<button class="btn btn-ghost btn-xs" data-action="open-modal" data-modal="edit-profile">Edit Profile</button>' +
+                  '<button class="btn btn-ghost btn-xs" data-action="open-card-profile">' + ico("card", 14) + ' Card</button>' +
+                  '<button class="icon-btn" style="width:32px;height:32px;" aria-label="Settings" data-action="open-modal" data-modal="settings">' + ico("gear", 17) + '</button>'
+                : '<button class="btn ' + (fol ? "btn-outline" : "btn-primary") + ' btn-xs" data-action="toggle-follow" data-uid="' + esc(target.id) + '">' + (fol ? "Following" : "Follow") + '</button>' +
+                  '<button class="btn btn-ghost btn-xs" data-action="open-dm" data-uid="' + esc(target.id) + '">Message</button>' +
+                  (isAdmin(current) ? '<button class="btn btn-gold btn-xs" data-action="open-admin-user" data-uid="' + esc(target.id) + '">Admin</button>' : '')) +
+            '</div>' +
+          '</div>' +
+
+          '<div class="post-name-row" style="font-size:19px;">' +
+            '<span>' + esc(target.name) + '</span>' +
+            badgeSvg(target.verifiedTier, target.id, 19) +
+            rolePills(target) +
+          '</div>' +
+          '<div class="small muted">@' + esc(target.handle) + (target.dept ? " · " + esc(target.dept) : "") + '</div>' +
+          (target.bio ? '<p style="margin:8px 0 4px;font-size:14px;white-space:pre-wrap;">' + esc(target.bio) + '</p>' : (isMe ? '<p class="small dim" style="margin:8px 0 4px;">Add a bio in Edit Profile to boost your verification progress.</p>' : '')) +
+          '<div class="tiny dim" style="margin-top:6px;">Joined ' + new Date(target.createdAt).toLocaleDateString(undefined, { month: "short", year: "numeric" }) + (target.location ? " · " + esc(target.location) : "") + '</div>' +
+
+          '<div class="stats-row">' +
+            '<span><strong>' + (target.following || []).length + '</strong> Following</span>' +
+            '<span><strong>' + (target.followers || []).length + '</strong> Followers</span>' +
+            '<span><strong>' + userPosts.length + '</strong> Drops</span>' +
+          '</div>' +
+        '</div>' +
+
+        (isMe && target.verifiedTier && target.verifiedTier !== "none"
+          ? '<div class="card card-tight flex between gap-8" style="background:' + (target.verifiedTier === "gold" ? "rgba(245,179,1,0.12)" : "rgba(29,155,240,0.12)") + ';border-color:' + (target.verifiedTier === "gold" ? "rgba(245,179,1,0.35)" : "rgba(29,155,240,0.35)") + ';">' +
+              '<div class="small"><strong>' + (target.verifiedTier === "gold" ? "Gold" : "Blue") + ' Verified Account</strong> · Flex it on WhatsApp Status!</div>' +
+              '<button class="btn ' + (target.verifiedTier === "gold" ? "btn-gold" : "btn-blue") + ' btn-xs" data-action="open-card-verified">Flex Card</button>' +
+            '</div>'
+          : '') +
+
+        '<div class="seg">' +
+          '<button class="' + (ui.profileTab === "drops" ? "active" : "") + '" data-action="prof-tab" data-ptab="drops">Drops</button>' +
+          '<button class="' + (ui.profileTab === "media" ? "active" : "") + '" data-action="prof-tab" data-ptab="media">Media</button>' +
+          '<button class="' + (ui.profileTab === "likes" ? "active" : "") + '" data-action="prof-tab" data-ptab="likes">Likes</button>' +
+          (isMe ? '<button class="' + (ui.profileTab === "saved" ? "active" : "") + '" data-action="prof-tab" data-ptab="saved">Saved</button>' : '') +
+        '</div>' +
+
+        (list.length ? list.map(function (p) { return renderPostCard(p, current); }).join("") : '<div class="card empty"><h3>No ' + ui.profileTab + ' yet</h3></div>');
+    }
+
+    /* =============== MODALS =============== */
+    function modalWrap(title, inner) {
+      return '<div class="modal-bg" data-action="modal-bg">' +
+        '<div class="modal" role="dialog" aria-modal="true">' +
+          '<div class="modal-hdr"><div class="modal-title">' + title + '</div><button class="icon-btn" style="width:32px;height:32px;" data-action="close-modal">' + ico("x", 16) + '</button></div>' +
+          inner +
+        '</div></div>';
+    }
+
+    function renderModal() {
+      var m = ui.modal;
+      var current = me();
+      if (m === "beta-info") return modalWrap("Beta v1 — Honest Heads-Up",
+        '<div class="info-banner"><strong>Local-Device Beta v1:</strong> Right now GistDrop runs 100% offline inside your phone browser with zero external server dependency. That means it opens fast anywhere—and every friend who opens your link tests their own fresh copy.</div>' +
+        '<p class="small muted">Once you collect reviews from your first crew, send them back to the Founder so we can launch <strong>v2</strong> with live cross-phone feeds and DMs!</p>' +
+        '<div class="flex gap-8 wrap mt-12">' +
+          '<button class="btn btn-primary btn-sm" data-action="open-modal" data-modal="feedback">Send Beta Feedback</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="open-modal" data-modal="rules">Rules & Privacy</button>' +
+          '<button class="btn btn-ghost btn-sm" data-action="open-modal" data-modal="install">Install as App</button>' +
+        '</div>');
+
+      if (m === "rules") return modalWrap("Community Rules & Privacy",
+        '<ul style="padding-left:18px;font-size:13.5px;color:var(--muted);line-height:1.6;">' +
+          '<li><strong>Keep it fun, not toxic:</strong> Campus banter is welcome; bullying, doxxing, and hate speech are removed.</li>' +
+          '<li><strong>No spam or bots:</strong> Every account passes our human check on signup.</li>' +
+          '<li><strong>Verification integrity:</strong> Blue & Gold badges are controlled solely by GistDrop Admins.</li>' +
+          '<li><strong>Privacy (Beta v1):</strong> Your profile, drops, DMs, and backups stay strictly on this device unless you export a backup or share a card on WhatsApp.</li>' +
+        '</ul>' +
+        '<button class="btn btn-primary btn-block mt-12" data-action="close-modal">Got it</button>');
+
+      if (m === "install") return modalWrap("Install GistDrop on Your Phone",
+        '<p class="small muted">Make GistDrop open full-screen like a real app from your home screen:</p>' +
+        '<div class="card card-tight" style="background:#0d100e;">' +
+          '<strong class="small">Android (Chrome)</strong>' +
+          '<ol class="small muted" style="padding-left:18px;margin:6px 0 0;"><li>Open this link in Chrome.</li><li>Tap the three-dot menu (⋮) in the top right.</li><li>Tap <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li></ol>' +
+        '</div>' +
+        '<div class="card card-tight" style="background:#0d100e;">' +
+          '<strong class="small">iPhone (Safari)</strong>' +
+          '<ol class="small muted" style="padding-left:18px;margin:6px 0 0;"><li>Tap the <strong>Share</strong> icon at the bottom.</li><li>Scroll and tap <strong>Add to Home Screen</strong>.</li></ol>' +
+        '</div>');
+
+      if (m === "invite") {
+        var url = window.location.href.split("#")[0];
+        var msg = "Yo! Test out GistDrop Campus Pulse (Beta v1) — campus debates, Blue & Gold verified badges, and 1080×1920 WhatsApp Status cards. Try it and drop a review: " + url;
+        return modalWrap("Invite Friends & Share App",
+          '<p class="small muted">Share your live link with your crew to start collecting Beta v1 reviews.</p>' +
+          '<div class="field"><div class="label"><span>App Link</span></div><input class="input" id="share-url-input" value="' + esc(url) + '" readonly /></div>' +
+          '<div class="flex gap-8 wrap">' +
+            '<button class="btn btn-ghost" style="flex:1;" data-action="copy-text" data-text="' + esc(url) + '">Copy Link</button>' +
+            '<a class="btn btn-wa" style="flex:1;" href="https://wa.me/?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">Share on WhatsApp</a>' +
+          '</div>' +
+          (navigator.share ? '<button class="btn btn-primary btn-block mt-8" data-action="native-share" data-text="' + esc(msg) + '">Open Phone Share Menu</button>' : ''));
+      }
+
+      if (m === "feedback") {
+        return modalWrap("Beta v1 Feedback / Review",
+          '<form id="review-form">' +
+            '<div class="label"><span>How does GistDrop feel?</span></div>' +
+            '<div class="stars">' + [1,2,3,4,5].map(function (n) {
+              return '<button type="button" class="' + (n <= ui.reviewRating ? "on" : "") + '" data-action="set-stars" data-n="' + n + '">★</button>';
+            }).join("") + '</div>' +
+            '<div class="field"><div class="label"><span>What do you love?</span></div><textarea class="textarea" id="rev-good" placeholder="Design, badges, Status cards, debates…" style="min-height:60px;"></textarea></div>' +
+            '<div class="field"><div class="label"><span>What should we fix or add in v2?</span></div><textarea class="textarea" id="rev-fix" placeholder="Any bugs, missing features, ideas…" style="min-height:60px;"></textarea></div>' +
+            '<div class="flex gap-8">' +
+              '<button class="btn btn-primary" style="flex:1;" type="submit">Save Review</button>' +
+              '<button class="btn btn-wa" style="flex:1;" type="button" data-action="send-review-wa">Send via WhatsApp</button>' +
+            '</div>' +
+            '<div class="tiny dim mt-8">' + (state.settings.founderWhatsapp ? "Routes directly to Founder WhatsApp." : "Tip: Founder can set their WhatsApp number in Admin → Launch & Backup.") + '</div>' +
+          '</form>');
+      }
+
+      if (m === "notifs" && current) {
+        var ns = state.notifications.filter(function (n) { return n.userId === current.id; });
+        var anyUnread = false;
+        ns.forEach(function (n) { if (!n.read) { n.read = true; anyUnread = true; } });
+        if (anyUnread) saveState();
+        return modalWrap("Notifications",
+          ns.length ? ns.map(function (n) {
+            return '<div class="row-item"><div style="font-size:18px;">' + (n.type === "verify" ? "✨" : n.type === "follow" ? "👤" : n.type === "like" ? "❤️" : "🔔") + '</div>' +
+              '<div style="flex:1;"><div class="small">' + esc(n.text) + '</div><div class="tiny dim">' + timeAgo(n.createdAt) + '</div></div></div>';
+          }).join("") : '<div class="empty small">All quiet here — zero fake notifications.</div>');
+      }
+
+      if (m === "settings" && current) {
+        var hasInvite = current.verifyInvite && (!current.verifiedTier || current.verifiedTier !== current.verifyInvite.tier);
+        return modalWrap("Settings & Tools",
+          '<button class="settings-item" data-action="open-modal" data-modal="verify-center"><div><strong>' + badgeSvg("blue", "", 15) + ' Verification Center</strong><small>' + (hasInvite ? "🎉 Invite waiting — claim now!" : current.verifiedTier && current.verifiedTier !== "none" ? "Status: " + current.verifiedTier.toUpperCase() + " Verified" : "Track criteria & apply for Blue or Gold") + '</small></div><span>›</span></button>' +
+          '<button class="settings-item" data-action="open-admin-gate"><div><strong>' + ico("shield", 15) + ' Founder Admin Command Center</strong><small>' + (isFounder(current) ? "Unlocked Founder controls" : !state.founderId ? "Claim Founder ownership & Gold badge" : "PIN-protected Admin panel") + '</small></div><span>›</span></button>' +
+          '<button class="settings-item" data-action="open-modal" data-modal="invite"><div><strong>Invite Friends & Share Link</strong><small>Share GistDrop on WhatsApp</small></div><span>›</span></button>' +
+          '<button class="settings-item" data-action="open-modal" data-modal="feedback"><div><strong>Beta v1 Feedback / Review</strong><small>Tell us what to build in v2</small></div><span>›</span></button>' +
+          '<button class="settings-item" data-action="open-modal" data-modal="install"><div><strong>Install as App on Phone</strong><small>Add to home screen steps</small></div><span>›</span></button>' +
+          '<button class="settings-item" data-action="open-modal" data-modal="rules"><div><strong>Community Rules & Privacy</strong><small>How Beta v1 handles your data</small></div><span>›</span></button>' +
+          '<button class="settings-item" data-action="switch-add-account"><div><strong>Switch / Add Account</strong><small>Test multi-account follows, DMs & verification</small></div><span>›</span></button>' +
+          '<button class="btn btn-danger btn-block mt-8" data-action="logout">Log Out</button>');
+      }
+
+      if (m === "edit-profile" && current) {
+        return modalWrap("Edit Profile",
+          '<form id="edit-profile-form">' +
+            '<div class="field"><div class="label"><span>Avatar Photo</span><span class="dim">compressed for speed</span></div><input type="file" accept="image/*" id="ep-avatar" class="input" style="padding:8px;" /></div>' +
+            '<div class="field"><div class="label"><span>Cover Banner Photo</span></div><input type="file" accept="image/*" id="ep-cover" class="input" style="padding:8px;" /></div>' +
+            '<div class="field"><div class="label"><span>Display Name</span></div><input class="input" id="ep-name" value="' + esc(current.name) + '" maxlength="40" required /></div>' +
+            '<div class="field"><div class="label"><span>Department / Title</span></div><input class="input" id="ep-dept" value="' + esc(current.dept || "") + '" maxlength="48" /></div>' +
+            '<div class="field"><div class="label"><span>Location</span></div><input class="input" id="ep-loc" value="' + esc(current.location || "") + '" maxlength="40" placeholder="e.g. Lafia Campus" /></div>' +
+            '<div class="field"><div class="label"><span>Bio</span></div><textarea class="textarea" id="ep-bio" maxlength="200">' + esc(current.bio || "") + '</textarea></div>' +
+            (current.verifiedTier === "gold"
+              ? '<div class="toggle-row"><span>Use rounded-square avatar (Brand/Org style)</span><input type="checkbox" id="ep-square" ' + (current.orgSquare ? "checked" : "") + ' /></div>'
+              : '') +
+            '<button class="btn btn-primary btn-block mt-12" type="submit">Save Profile</button>' +
+          '</form>');
+      }
+
+      if (m === "verify-center" && current) {
+        var crit = calcCriteria(current);
+        var pending = state.verifyRequests.filter(function (r) { return r.userId === current.id && r.status === "pending"; })[0];
+        var inv = current.verifyInvite && (!current.verifiedTier || current.verifiedTier !== current.verifyInvite.tier) ? current.verifyInvite : null;
+
+        return modalWrap("Verification Center",
+          (current.verifiedTier && current.verifiedTier !== "none"
+            ? '<div class="card card-tight ' + (current.verifiedTier === "gold" ? "card-gold" : "") + '"><strong>' + badgeSvg(current.verifiedTier, current.id, 17) + ' You are ' + (current.verifiedTier === "gold" ? "Gold" : "Blue") + ' Verified!</strong><div class="small muted mt-8">Tap below to share your Verified Flex Card on WhatsApp Status.</div><button class="btn ' + (current.verifiedTier === "gold" ? "btn-gold" : "btn-blue") + ' btn-sm mt-8" data-action="open-card-verified">Generate Verified Card</button></div>'
+            : '') +
+
+          (inv
+            ? '<div class="card card-gold"><strong>🎉 Admin Verification Invite!</strong><p class="small muted" style="margin:4px 0 8px;">The GistDrop Admin team invited you to claim a <strong>' + (inv.tier === "gold" ? "Gold" : "Blue") + ' Verified Badge</strong>' + (inv.note ? ": “" + esc(inv.note) + "”" : ".") + '</p><button class="btn btn-gold btn-block btn-sm" data-action="claim-invite">Claim My ' + (inv.tier === "gold" ? "Gold" : "Blue") + ' Badge</button></div>'
+            : '') +
+
+          '<div class="card card-tight" style="background:#0d100e;">' +
+            '<div class="between mb-8"><strong class="small">Live Verification Criteria</strong><span class="tiny muted">' + (crit.allOk ? "Eligible!" : "In progress") + '</span></div>' +
+            crit.checks.map(function (c) {
+              return '<div style="margin-bottom:9px;"><div class="between small"><span>' + esc(c.label) + '</span><span style="color:' + (c.ok ? "var(--accent)" : "var(--muted)") + ';font-weight:700;">' + c.cur + '/' + c.req + (c.ok ? " ✓" : "") + '</span></div><div class="prog-track"><div class="prog-fill ' + (c.ok ? "gold" : "") + '" style="width:' + c.pct + '%;"></div></div></div>';
+            }).join("") +
+          '</div>' +
+
+          (pending
+            ? '<div class="info-banner">Your <strong>' + pending.tier.toUpperCase() + '</strong> verification request is <strong>Pending Review</strong> by Admin.</div>'
+            : (state.settings.verifyCriteria.allowSelfApply && current.verifiedTier !== "gold"
+                ? '<form id="verify-apply-form">' +
+                    '<div class="field"><div class="label"><span>Badge Tier</span></div><select id="va-tier" class="select"><option value="blue">Blue Verified (Creator / Active Student)</option><option value="gold">Gold Verified (Campus Brand / Org / VIP)</option></select></div>' +
+                    '<div class="field"><div class="label"><span>Why should you be verified?</span></div><textarea class="textarea" id="va-note" placeholder="Links, campus role, org name, or why people know you…" style="min-height:64px;" required></textarea></div>' +
+                    '<button class="btn btn-primary btn-block" type="submit">Submit Verification Request</button>' +
+                    (!crit.allOk ? '<div class="tiny dim mt-8">You can still submit early — Admin makes the final decision!</div>' : '') +
+                  '</form>'
+                : '')));
+      }
+
+      if (m === "admin-claim" && current) {
+        return modalWrap(state.founderId ? "Unlock Admin Command Center" : "Claim Founder Ownership",
+          '<p class="small muted">' + (state.founderId
+            ? "Enter the Admin PIN to unlock Founder controls."
+            : "Starter Admin PIN is <strong>2026</strong> (you can change it inside Admin → Launch & Backup). Claiming grants you the <strong>Founder</strong> role and <strong>Gold Verified Badge</strong> instantly!") + '</p>' +
+          '<form id="admin-pin-form">' +
+            '<div class="field"><div class="label"><span>Admin PIN</span></div><input class="input" type="password" inputmode="numeric" id="admin-pin-in" placeholder="Enter PIN (starter: 2026)" required /></div>' +
+            '<button class="btn btn-gold btn-block" type="submit">' + (state.founderId ? "Unlock Admin" : "Claim Founder + Gold Badge") + '</button>' +
+          '</form>');
+      }
+
+      if (m === "admin" && current && isAdmin(current)) {
+        return modalWrap("👑 Founder Admin Center", renderAdminPanel(current));
+      }
+
+      if (m === "comments" && ui.commentPostId) {
+        var p = state.posts.filter(function (x) { return x.id === ui.commentPostId; })[0];
+        if (!p) { ui.modal = null; return ""; }
+        var cs = state.comments.filter(function (c) { return c.postId === p.id; }).sort(function (a, b) { return a.createdAt - b.createdAt; });
+        return modalWrap("Replies (" + cs.length + ")",
+          '<div class="card card-tight" style="background:#0d100e;"><div class="small muted">' + esc((p.text || "").slice(0, 140)) + '</div></div>' +
+          '<div style="max-height:42vh;overflow-y:auto;margin-bottom:10px;">' +
+            (cs.length ? cs.map(function (c) {
+              var u = getUser(c.authorId);
+              return '<div class="row-item" style="align-items:flex-start;">' +
+                avatarHtml(u, "avatar-sm") +
+                '<div style="flex:1;min-width:0;">' +
+                  '<div class="between"><span class="post-name-row" style="font-size:13px;">' + esc(u ? u.name : "User") + (u ? badgeSvg(u.verifiedTier, u.id, 13) : "") + '</span><span class="tiny dim">' + timeAgo(c.createdAt) + '</span></div>' +
+                  '<div class="small" style="margin-top:3px;white-space:pre-wrap;">' + esc(c.text) + '</div>' +
+                  (isAdmin(current) || c.authorId === current.id ? '<button class="tiny" style="color:var(--danger);margin-top:3px;" data-action="del-comment" data-cid="' + esc(c.id) + '">Delete</button>' : '') +
+                '</div></div>';
+            }).join("") : '<div class="small muted" style="padding:12px 0;">No replies yet. Be the first!</div>') +
+          '</div>' +
+          '<form id="comment-form" class="flex gap-8">' +
+            '<input class="input" id="comment-in" placeholder="Write a reply…" maxlength="350" required />' +
+            '<button class="btn btn-primary btn-sm" type="submit">Reply</button>' +
+          '</form>');
+      }
+
+      if (m === "badge-info" && ui.badgeInfo) {
+        var bu = getUser(ui.badgeInfo.uid);
+        var tier = ui.badgeInfo.tier;
+        return modalWrap(tier === "gold" ? "Gold Verified Account" : "Blue Verified Account",
+          '<div style="text-align:center;padding:8px 0 12px;">' + badgeSvg(tier, "", 48) +
+            '<h3 style="margin:10px 0 4px;">' + (bu ? esc(bu.name) : "Verified Account") + '</h3>' +
+            '<div class="small muted">' + (bu ? "@" + esc(bu.handle) : "") + '</div>' +
+            '<p class="small muted" style="margin-top:10px;">' + (tier === "gold"
+              ? "Official Gold verification is awarded by GistDrop Admins to Founders, top campus brands, clubs, and VIP figures."
+              : "Blue verification confirms an authentic, notable, or active student account approved by GistDrop Admins.") + '</p>' +
+            (bu ? '<div class="tiny dim">Joined ' + new Date(bu.createdAt).toLocaleDateString(undefined, { month: "long", year: "numeric" }) + '</div>' : '') +
+          '</div>' +
+          '<button class="btn btn-primary btn-block" data-action="open-modal" data-modal="verify-center">Open Verification Center</button>');
+      }
+
+      if (m === "card" && ui.cardPayload) {
+        return modalWrap("WhatsApp Status Card Studio",
+          '<div class="seg">' +
+            '<button class="' + (ui.cardFormat === "status" ? "active" : "") + '" data-action="card-fmt" data-fmt="status">1080×1920 Status</button>' +
+            '<button class="' + (ui.cardFormat === "square" ? "active" : "") + '" data-action="card-fmt" data-fmt="square">1080×1080 Square</button>' +
+          '</div>' +
+          '<canvas id="card-canvas" width="1080" height="' + (ui.cardFormat === "status" ? 1920 : 1080) + '" style="display:none;"></canvas>' +
+          '<img id="card-preview" class="canvas-preview" alt="Generated Status Card" />' +
+          '<div class="flex gap-8 wrap">' +
+            '<button class="btn btn-primary" style="flex:1;" data-action="share-card-img">Share Image</button>' +
+            '<button class="btn btn-ghost" style="flex:1;" data-action="dl-card-img">Download PNG</button>' +
+          '</div>' +
+          '<a class="btn btn-wa btn-block mt-8" href="https://wa.me/?text=' + encodeURIComponent((ui.cardPayload.shareText || "Check out GistDrop!") + " " + window.location.href.split("#")[0]) + '" target="_blank" rel="noopener">Share Text on WhatsApp</a>');
+      }
+
+      if (m === "admin-user" && isAdmin(current) && ui.adminTargetUid) {
+        var tu = getUser(ui.adminTargetUid);
+        if (!tu) return "";
+        return modalWrap("Manage @" + esc(tu.handle),
+          '<div class="flex gap-8 mb-8" style="align-items:center;">' + avatarHtml(tu, "") + '<div><strong>' + esc(tu.name) + '</strong>' + badgeSvg(tu.verifiedTier, tu.id, 15) + '<div class="tiny muted">@' + esc(tu.handle) + '</div></div></div>' +
+          '<div class="label"><span>Direct Verification</span></div>' +
+          '<div class="flex gap-6 wrap mb-8">' +
+            '<button class="btn btn-gold btn-xs" data-action="adm-verify" data-uid="' + esc(tu.id) + '" data-tier="gold">Grant Gold</button>' +
+            '<button class="btn btn-blue btn-xs" data-action="adm-verify" data-uid="' + esc(tu.id) + '" data-tier="blue">Grant Blue</button>' +
+            '<button class="btn btn-outline btn-xs" data-action="adm-verify" data-uid="' + esc(tu.id) + '" data-tier="none">Remove Badge</button>' +
+          '</div>' +
+          '<div class="label"><span>Send Verification Invite</span></div>' +
+          '<div class="flex gap-6 wrap mb-8">' +
+            '<button class="btn btn-ghost btn-xs" data-action="adm-invite" data-uid="' + esc(tu.id) + '" data-tier="blue">Invite Blue</button>' +
+            '<button class="btn btn-ghost btn-xs" data-action="adm-invite" data-uid="' + esc(tu.id) + '" data-tier="gold">Invite Gold</button>' +
+          '</div>' +
+          '<div class="label"><span>Roles</span></div>' +
+          '<div class="flex gap-6 wrap mb-8">' +
+            ["OG","Mod"].map(function (r) {
+              var has = (tu.roles || []).indexOf(r) !== -1;
+              return '<button class="btn btn-xs ' + (has ? "btn-primary" : "btn-outline") + '" data-action="adm-role" data-uid="' + esc(tu.id) + '" data-role="' + r + '">' + (has ? "✓ " : "+ ") + r + '</button>';
+            }).join("") +
+          '</div>' +
+          (tu.id !== state.founderId
+            ? '<button class="btn btn-danger btn-block btn-sm" data-action="adm-ban" data-uid="' + esc(tu.id) + '">' + (tu.banned ? "Unban Account" : "Suspend / Ban Account") + '</button>'
+            : ''));
+      }
+
+      return "";
+    }
+
+    function renderAdminPanel(current) {
+      var tabs = '<div class="chips">' +
+        [["overview","Overview"],["verify","Verify"],["moderate","Moderate"],["debate","Debate"],["launch","Launch & Backup"]].map(function (t) {
+          return '<button class="chip ' + (ui.adminTab === t[0] ? "active" : "") + '" data-action="adm-tab" data-atab="' + t[0] + '">' + t[1] + '</button>';
+        }).join("") + '</div>';
+
+      if (ui.adminTab === "overview") {
+        var verifiedCount = state.users.filter(function (u) { return u.verifiedTier && u.verifiedTier !== "none"; }).length;
+        var pendV = state.verifyRequests.filter(function (r) { return r.status === "pending"; }).length;
+        var openR = state.reports.filter(function (r) { return r.status !== "resolved"; }).length;
+        return tabs +
+          '<div class="kpi-grid">' +
+            '<div class="kpi"><div class="kpi-num">' + state.users.length + '</div><div class="kpi-lbl">Users</div></div>' +
+            '<div class="kpi"><div class="kpi-num">' + state.posts.length + '</div><div class="kpi-lbl">Drops</div></div>' +
+            '<div class="kpi"><div class="kpi-num">' + verifiedCount + '</div><div class="kpi-lbl">Verified</div></div>' +
+            '<div class="kpi"><div class="kpi-num">' + pendV + '</div><div class="kpi-lbl">Verify Queue</div></div>' +
+            '<div class="kpi"><div class="kpi-num">' + openR + '</div><div class="kpi-lbl">Open Reports</div></div>' +
+            '<div class="kpi"><div class="kpi-num">' + state.reviews.length + '</div><div class="kpi-lbl">Beta Reviews</div></div>' +
+          '</div>' +
+          '<div class="card card-tight" style="background:#0d100e;">' +
+            '<div class="label"><span>Accent Theme Preset</span></div>' +
+            '<div class="flex gap-8 wrap">' +
+              ACCENT_PRESETS.map(function (p) {
+                return '<button class="swatch ' + (state.settings.themeId === p.id ? "active" : "") + '" style="background:' + p.hex + ';" title="' + p.name + '" data-action="adm-theme" data-tid="' + p.id + '"></button>';
+              }).join("") +
+            '</div>' +
+          '</div>' +
+          '<div class="toggle-row"><span>Allow Anonymous Drops</span><input type="checkbox" data-action="adm-toggle" data-key="allowAnon" ' + (state.settings.allowAnon ? "checked" : "") + ' /></div>' +
+          '<div class="toggle-row"><span>Pause New Signups</span><input type="checkbox" data-action="adm-toggle" data-key="pauseSignups" ' + (state.settings.pauseSignups ? "checked" : "") + ' /></div>';
+      }
+
+      if (ui.adminTab === "verify") {
+        var reqs = state.verifyRequests.filter(function (r) { return r.status === "pending"; });
+        var cr = state.settings.verifyCriteria;
+        return tabs +
+          '<div class="label"><span>Pending Requests (' + reqs.length + ')</span></div>' +
+          (reqs.length ? reqs.map(function (r) {
+            var u = getUser(r.userId); if (!u) return "";
+            return '<div class="card card-tight" style="background:#0d100e;">' +
+              '<div class="between"><strong>' + esc(u.name) + ' (@' + esc(u.handle) + ')</strong><span class="role-pill">' + r.tier.toUpperCase() + '</span></div>' +
+              '<div class="small muted mt-8">' + esc(r.note) + '</div>' +
+              '<div class="flex gap-6 wrap mt-8">' +
+                '<button class="btn btn-gold btn-xs" data-action="adm-req" data-rid="' + esc(r.id) + '" data-act="gold">Approve Gold</button>' +
+                '<button class="btn btn-blue btn-xs" data-action="adm-req" data-rid="' + esc(r.id) + '" data-act="blue">Approve Blue</button>' +
+                '<button class="btn btn-danger btn-xs" data-action="adm-req" data-rid="' + esc(r.id) + '" data-act="reject">Decline</button>' +
+              '</div></div>';
+          }).join("") : '<div class="small muted mb-8">No pending verification requests.</div>') +
+
+          '<div class="label mt-12"><span>Direct Verify / Send Invite to Users</span></div>' +
+          state.users.map(function (u) {
+            return '<div class="row-item">' +
+              avatarHtml(u, "avatar-sm") +
+              '<div style="flex:1;min-width:0;"><div class="small" style="font-weight:800;">' + esc(u.name) + badgeSvg(u.verifiedTier, u.id, 13) + '</div><div class="tiny muted">@' + esc(u.handle) + '</div></div>' +
+              '<div class="flex gap-6"><button class="btn btn-blue btn-xs" data-action="adm-verify" data-uid="' + esc(u.id) + '" data-tier="blue">Blue</button><button class="btn btn-gold btn-xs" data-action="adm-verify" data-uid="' + esc(u.id) + '" data-tier="gold">Gold</button><button class="btn btn-ghost btn-xs" data-action="open-admin-user" data-uid="' + esc(u.id) + '">More</button></div>' +
+            '</div>';
+          }).join("") +
+
+          '<form id="adm-criteria-form" class="card card-tight mt-12" style="background:#0d100e;">' +
+            '<div class="label"><span>Edit Verification Criteria</span></div>' +
+            '<div class="flex gap-8"><div class="field" style="flex:1;"><div class="label"><span>Min Drops</span></div><input class="input" type="number" id="cr-posts" min="0" value="' + cr.minPosts + '" /></div>' +
+            '<div class="field" style="flex:1;"><div class="label"><span>Min Followers</span></div><input class="input" type="number" id="cr-fol" min="0" value="' + cr.minFollowers + '" /></div></div>' +
+            '<div class="toggle-row"><span>Require bio (8+ chars)</span><input type="checkbox" id="cr-bio" ' + (cr.requireBio ? "checked" : "") + ' /></div>' +
+            '<div class="toggle-row"><span>Require profile photo</span><input type="checkbox" id="cr-pic" ' + (cr.requireAvatar ? "checked" : "") + ' /></div>' +
+            '<div class="toggle-row"><span>Allow users to apply</span><input type="checkbox" id="cr-apply" ' + (cr.allowSelfApply ? "checked" : "") + ' /></div>' +
+            '<button class="btn btn-primary btn-sm btn-block mt-8" type="submit">Save Criteria</button>' +
+          '</form>';
+      }
+
+      if (ui.adminTab === "moderate") {
+        var reps = state.reports.filter(function (r) { return r.status !== "resolved"; });
+        return tabs +
+          '<div class="label"><span>Reports (' + reps.length + ')</span></div>' +
+          (reps.length ? reps.map(function (r) {
+            return '<div class="card card-tight" style="background:#0d100e;"><div class="small"><strong>Post report:</strong> ' + esc(r.reason) + '</div>' +
+              '<div class="flex gap-6 mt-8"><button class="btn btn-danger btn-xs" data-action="adm-del-post" data-pid="' + esc(r.postId) + '" data-rid="' + esc(r.id) + '">Delete Post</button><button class="btn btn-ghost btn-xs" data-action="adm-resolve-rep" data-rid="' + esc(r.id) + '">Dismiss</button></div></div>';
+          }).join("") : '<div class="small muted mb-8">Zero open reports.</div>') +
+
+          '<div class="label mt-12"><span>All Drops (' + state.posts.length + ')</span></div>' +
+          (state.posts.slice(0, 20).map(function (p) {
+            return '<div class="row-item"><div style="flex:1;min-width:0;"><div class="small" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.text || "[Photo/Poll]") + '</div><div class="tiny dim">' + (p.isAnon ? "Anon" : "User") + ' · ' + timeAgo(p.createdAt) + '</div></div><button class="btn btn-danger btn-xs" data-action="adm-del-post" data-pid="' + esc(p.id) + '">Delete</button></div>';
+          }).join("") || '<div class="small muted">No drops yet.</div>') +
+
+          '<div class="label mt-12"><span>All Comments (' + state.comments.length + ')</span></div>' +
+          (state.comments.slice(0, 20).map(function (c) {
+            return '<div class="row-item"><div style="flex:1;min-width:0;"><div class="small">' + esc(c.text) + '</div></div><button class="btn btn-danger btn-xs" data-action="del-comment" data-cid="' + esc(c.id) + '">Delete</button></div>';
+          }).join("") || '<div class="small muted">No comments yet.</div>');
+      }
+
+      if (ui.adminTab === "debate") {
+        var d = state.debate;
+        return tabs +
+          '<form id="adm-debate-form">' +
+            '<div class="field"><div class="label"><span>Debate Question</span></div><input class="input" id="db-title" value="' + esc(d.title) + '" required /></div>' +
+            '<div class="field"><div class="label"><span>Short Prompt</span></div><textarea class="textarea" id="db-prompt" style="min-height:60px;">' + esc(d.prompt) + '</textarea></div>' +
+            '<div class="field"><div class="label"><span>Side A</span></div><input class="input" id="db-a" value="' + esc(d.sideA) + '" required /></div>' +
+            '<div class="field"><div class="label"><span>Side B</span></div><input class="input" id="db-b" value="' + esc(d.sideB) + '" required /></div>' +
+            '<button class="btn btn-primary btn-block" type="submit">Update Daily Debate</button>' +
+            '<button class="btn btn-danger btn-block btn-sm mt-8" type="button" data-action="adm-reset-debate">Reset Debate Votes</button>' +
+          '</form>';
+      }
+
+      if (ui.adminTab === "launch") {
+        return tabs +
+          '<form id="adm-launch-form" class="card card-tight" style="background:#0d100e;">' +
+            '<div class="toggle-row"><span>Show Announcement Banner</span><input type="checkbox" id="ln-on" ' + (state.settings.announcementOn ? "checked" : "") + ' /></div>' +
+            '<div class="field mt-8"><div class="label"><span>Banner Text</span></div><input class="input" id="ln-text" value="' + esc(state.settings.announcementText) + '" /></div>' +
+            '<div class="field"><div class="label"><span>Founder WhatsApp Number (optional)</span><span class="tiny dim">e.g. 2348050000000</span></div><input class="input" id="ln-wa" value="' + esc(state.settings.founderWhatsapp) + '" placeholder="Country code + number (no +)" /></div>' +
+            '<button class="btn btn-primary btn-sm btn-block" type="submit">Save Launch Settings</button>' +
+          '</form>' +
+
+          '<div class="card card-tight mt-8" style="background:#0d100e;">' +
+            '<div class="label"><span>Local Data Backup (JSON)</span></div>' +
+            '<div class="flex gap-8 wrap">' +
+              '<button class="btn btn-ghost btn-sm" style="flex:1;" data-action="adm-export">Export Backup</button>' +
+              '<label class="btn btn-ghost btn-sm" style="flex:1;cursor:pointer;">Import Backup<input type="file" accept=".json,application/json" id="adm-import-file" hidden /></label>' +
+            '</div>' +
+          '</div>' +
+
+          '<form id="adm-pin-change" class="card card-tight mt-8" style="background:#0d100e;">' +
+            '<div class="label"><span>Change Admin PIN</span></div>' +
+            '<div class="flex gap-8"><input class="input" type="password" id="new-pin" placeholder="New 4+ digit PIN" minlength="4" required /><button class="btn btn-gold btn-sm" type="submit">Update</button></div>' +
+          '</form>' +
+
+          '<div class="label mt-12"><span>Beta Reviews Saved (' + state.reviews.length + ')</span></div>' +
+          (state.reviews.length ? state.reviews.map(function (r) {
+            return '<div class="card card-tight" style="background:#0d100e;"><div class="between"><strong class="small">' + "★".repeat(r.rating) + '</strong><span class="tiny dim">' + esc(r.by) + ' · ' + timeAgo(r.createdAt) + '</span></div>' +
+              (r.good ? '<div class="small mt-8">👍 ' + esc(r.good) + '</div>' : '') +
+              (r.fix ? '<div class="small muted">🛠️ ' + esc(r.fix) + '</div>' : '') + '</div>';
+          }).join("") : '<div class="small muted">No reviews yet.</div>') +
+
+          '<button class="btn btn-danger btn-block btn-sm mt-12" data-action="adm-factory-reset">Factory Reset All Local Data</button>';
+      }
+      return tabs;
+    }
+
+    /* =============== WHATSAPP STATUS CARD STUDIO (HTML5 CANVAS) =============== */
+    function drawCardCanvas() {
+      var c = document.getElementById("card-canvas");
+      var img = document.getElementById("card-preview");
+      if (!c || !img || !ui.cardPayload) return;
+      var W = 1080, H = ui.cardFormat === "status" ? 1920 : 1080;
+      c.width = W; c.height = H;
+      var ctx = c.getContext("2d");
+      var preset = ACCENT_PRESETS.filter(function (p) { return p.id === state.settings.themeId; })[0] || ACCENT_PRESETS[0];
+      var payload = ui.cardPayload;
+
+      /* Background */
+      var bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#0b110c");
+      bg.addColorStop(0.55, "#070908");
+      bg.addColorStop(1, "#0d120f");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      /* Accent glow */
+      var rg = ctx.createRadialGradient(W * 0.82, H * 0.14, 20, W * 0.82, H * 0.14, 520);
+      rg.addColorStop(0, payload.tier === "gold" ? "rgba(245,179,1,0.28)" : preset.soft);
+      rg.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+
+      /* Border card */
+      var pad = 68;
+      var cardY = ui.cardFormat === "status" ? 210 : 78;
+      var cardH = H - (ui.cardFormat === "status" ? 420 : 156);
+      roundRect(ctx, pad, cardY, W - pad * 2, cardH, 48);
+      ctx.fillStyle = "#121714";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = payload.tier === "gold" ? "rgba(245,179,1,0.55)" : "rgba(255,255,255,0.12)";
+      ctx.stroke();
+
+      /* Brand top */
+      roundRect(ctx, pad + 56, cardY + 56, 66, 66, 18);
+      ctx.fillStyle = preset.hex;
+      ctx.fill();
+      ctx.fillStyle = preset.ink;
+      ctx.font = "900 40px sans-serif";
+      ctx.fillText("⚡", pad + 69, cardY + 104);
+
+      ctx.fillStyle = "#f4f7f5";
+      ctx.font = "800 44px sans-serif";
+      ctx.fillText("GistDrop", pad + 144, cardY + 102);
+
+      ctx.fillStyle = preset.hex;
+      ctx.font = "800 24px sans-serif";
+      ctx.fillText("CAMPUS PULSE • BETA v1", pad + 56, cardY + 166);
+
+      /* Header badge / author */
+      var y = cardY + 250;
+      if (payload.author) {
+        ctx.fillStyle = "#f4f7f5";
+        ctx.font = "800 42px sans-serif";
+        ctx.fillText(payload.author, pad + 56, y);
+        if (payload.tier && payload.tier !== "none") {
+          var aw = ctx.measureText(payload.author).width;
+          ctx.beginPath();
+          ctx.arc(pad + 56 + aw + 32, y - 14, 18, 0, Math.PI * 2);
+          ctx.fillStyle = payload.tier === "gold" ? "#f5b301" : "#1d9bf0";
+          ctx.fill();
+          ctx.fillStyle = payload.tier === "gold" ? "#261800" : "#ffffff";
+          ctx.font = "900 24px sans-serif";
+          ctx.fillText("✓", pad + 56 + aw + 22, y - 6);
+        }
+        ctx.fillStyle = "#8d9991";
+        ctx.font = "600 30px sans-serif";
+        ctx.fillText(payload.handle || "", pad + 56, y + 44);
+        y += 116;
+      }
+
+      /* Kicker */
+      ctx.fillStyle = payload.tier === "gold" ? "#ffd866" : preset.hex;
+      ctx.font = "800 28px sans-serif";
+      ctx.fillText((payload.kicker || "DROP").toUpperCase(), pad + 56, y);
+      y += 66;
+
+      /* Body text wrapped */
+      ctx.fillStyle = "#f5f8f6";
+      var fontSize = ui.cardFormat === "status" ? 56 : 44;
+      ctx.font = "700 " + fontSize + "px sans-serif";
+      y = wrapCanvasText(ctx, payload.body || "", pad + 56, y, W - (pad + 56) * 2, fontSize * 1.28, ui.cardFormat === "status" ? 13 : 8);
+
+      /* Optional debate/poll bars */
+      if (payload.barA != null && payload.barB != null) {
+        y += 40;
+        ctx.fillStyle = "#9aa79f";
+        ctx.font = "700 30px sans-serif";
+        ctx.fillText(payload.labelA + " (" + payload.barA + "%)", pad + 56, y);
+        ctx.fillText(payload.labelB + " (" + payload.barB + "%)", W - pad - 56 - ctx.measureText(payload.labelB + " (" + payload.barB + "%)").width, y);
+        y += 22;
+        var bw = W - (pad + 56) * 2;
+        roundRect(ctx, pad + 56, y, bw, 32, 16);
+        ctx.fillStyle = "#1d9bf0";
+        ctx.fill();
+        if (payload.barA > 0) {
+          roundRect(ctx, pad + 56, y, Math.max(24, bw * payload.barA / 100), 32, 16);
+          ctx.fillStyle = preset.hex;
+          ctx.fill();
+        }
+      }
+
+      /* Footer CTA */
+      ctx.fillStyle = "#8a968e";
+      ctx.font = "700 28px sans-serif";
+      var footY = cardY + cardH - 64;
+      ctx.fillText(payload.footer || "Join the campus pulse on GistDrop", pad + 56, footY);
+
+      ui.cardDataUrl = c.toDataURL("image/png");
+      img.src = ui.cardDataUrl;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxW, lh, maxLines) {
+      var words = String(text || "").split(/\s+/);
+      var line = "";
+      var lines = 0;
+      for (var i = 0; i < words.length; i++) {
+        var test = line ? line + " " + words[i] : words[i];
+        if (ctx.measureText(test).width > maxW && line) {
+          ctx.fillText(line, x, y);
+          y += lh; lines++;
+          if (lines >= maxLines - 1) { line = words.slice(i).join(" ").slice(0, 32) + "…"; break; }
+          line = words[i];
+        } else { line = test; }
+      }
+      if (line) { ctx.fillText(line, x, y); y += lh; }
+      return y;
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      var parts = dataUrl.split(",");
+      var mime = parts[0].match(/:(.*?);/)[1];
+      var bin = atob(parts[1]);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    /* =============== EVENTS =============== */
+    document.addEventListener("click", function (e) {
+      var el = e.target.closest("[data-action]");
+      if (!el) return;
+      var act = el.dataset.action;
+      var current = me();
+
+      if (act === "modal-bg") { if (e.target === el) { ui.modal = null; render(); } return; }
+      if (act === "close-modal") { ui.modal = null; render(); return; }
+      if (act === "open-modal") { ui.modal = el.dataset.modal; render(); return; }
+      if (act === "auth-mode") { ui.authMode = el.dataset.mode; ui.authErr = ""; ui.authOk = ""; render(); return; }
+      if (act === "roll-captcha") { rollCaptcha(); render(); return; }
+      if (act === "fill-handle") { var inp = document.getElementById("li-handle"); if (inp) inp.value = "@" + el.dataset.handle; return; }
+      if (act === "go-tab") {
+        ui.tab = el.dataset.tab;
+        if (ui.tab === "profile") ui.viewUserId = null;
+        render(); window.scrollTo(0, 0); return;
+      }
+      if (act === "feed-filter") { ui.feedFilter = el.dataset.filter; render(); return; }
+      if (act === "explore-tag") { ui.exploreTag = el.dataset.tag; render(); return; }
+      if (act === "prof-tab") { ui.profileTab = el.dataset.ptab; render(); return; }
+      if (act === "back-my-profile") { ui.viewUserId = null; render(); return; }
+      if (act === "view-user") { ui.tab = "profile"; ui.viewUserId = el.dataset.uid; ui.profileTab = "drops"; ui.modal = null; render(); window.scrollTo(0, 0); return; }
+      if (act === "open-dm") { ui.tab = "dms"; ui.dmPeerId = el.dataset.uid; ui.modal = null; render(); return; }
+      if (act === "dm-back") { ui.dmPeerId = null; render(); return; }
+      if (act === "clear-draft-img") { ui.draftImg = ""; render(); return; }
+      if (act === "toggle-poll") { ui.draftPollOn = !ui.draftPollOn; render(); return; }
+      if (act === "toggle-anon") { ui.draftAnon = !ui.draftAnon; render(); return; }
+      if (act === "set-stars") { ui.reviewRating = Number(el.dataset.n); render(); return; }
+      if (act === "adm-tab" || act === "open-admin-tab") { ui.adminTab = el.dataset.atab; ui.modal = "admin"; render(); return; }
+      if (act === "open-admin-gate") { ui.modal = (ui.adminUnlocked || isFounder(current)) ? "admin" : "admin-claim"; render(); return; }
+      if (act === "open-admin-user") { ui.adminTargetUid = el.dataset.uid; ui.modal = "admin-user"; render(); return; }
+      if (act === "badge-info") { ui.badgeInfo = { uid: el.dataset.uid, tier: el.dataset.tier }; ui.modal = "badge-info"; render(); return; }
+      if (act === "logout" || act === "switch-add-account") {
+        state.currentUserId = null;
+        ui.adminUnlocked = false;
+        ui.modal = null;
+        ui.authErr = ""; ui.authOk = "";
+        ui.authMode = act === "switch-add-account" ? "signup" : "login";
+        rollCaptcha(); saveState(); render(); return;
+      }
+
+      if (!current) return;
+
+      if (act === "publish-post") {
+        var txtEl = document.getElementById("draft-text");
+        var txt = (txtEl ? txtEl.value : ui.draftText).trim();
+        var tagEl = document.getElementById("draft-tag");
+        var tag = tagEl ? tagEl.value : ui.draftTag;
+        var poll = null;
+        if (ui.draftPollOn) {
+          var opts = ["poll-1","poll-2","poll-3"].map(function (id) {
+            var x = document.getElementById(id); return x ? x.value.trim() : "";
+          }).filter(Boolean);
+          if (opts.length < 2) { toast("Add at least 2 poll options."); return; }
+          poll = { options: opts, votes: {} };
+        }
+        if (!txt && !ui.draftImg && !poll) { toast("Write something, attach a photo, or add a poll."); return; }
+        state.posts.unshift({
+          id: uid("p"), authorId: current.id, text: txt, image: ui.draftImg, poll: poll,
+          tag: tag, isAnon: ui.draftAnon && state.settings.allowAnon,
+          likes: [], reposts: [], createdAt: Date.now()
+        });
+        ui.draftText = ""; ui.draftImg = ""; ui.draftPollOn = false; ui.draftAnon = false;
+        saveState(); toast("Drop published!"); render(); return;
+      }
+
+      if (act === "like-post") {
+        var p = state.posts.filter(function (x) { return x.id === el.dataset.pid; })[0];
+        if (!p) return;
+        p.likes = p.likes || [];
+        var idx = p.likes.indexOf(current.id);
+        if (idx === -1) { p.likes.push(current.id); if (!p.isAnon) pushNotif(p.authorId, "like", current.name + " liked your drop.", p.id); }
+        else p.likes.splice(idx, 1);
+        saveState(); render(); return;
+      }
+
+      if (act === "repost") {
+        var p2 = state.posts.filter(function (x) { return x.id === el.dataset.pid; })[0];
+        if (!p2) return;
+        p2.reposts = p2.reposts || [];
+        var i2 = p2.reposts.indexOf(current.id);
+        if (i2 === -1) { p2.reposts.push(current.id); toast("Boosted!"); }
+        else p2.reposts.splice(i2, 1);
+        saveState(); render(); return;
+      }
+
+      if (act === "save-post") {
+        current.savedPosts = current.savedPosts || [];
+        var si = current.savedPosts.indexOf(el.dataset.pid);
+        if (si === -1) { current.savedPosts.push(el.dataset.pid); toast("Saved to Profile → Saved"); }
+        else current.savedPosts.splice(si, 1);
+        saveState(); render(); return;
+      }
+
+      if (act === "vote-poll") {
+        var pp = state.posts.filter(function (x) { return x.id === el.dataset.pid; })[0];
+        if (!pp || !pp.poll) return;
+        pp.poll.votes = pp.poll.votes || {};
+        pp.poll.votes[current.id] = Number(el.dataset.idx);
+        saveState(); render(); return;
+      }
+
+      if (act === "open-comments") { ui.commentPostId = el.dataset.pid; ui.modal = "comments"; render(); return; }
+      if (act === "del-comment") {
+        state.comments = state.comments.filter(function (c) { return c.id !== el.dataset.cid; });
+        saveState(); toast("Comment deleted."); render(); return;
+      }
+
+      if (act === "post-menu") {
+        var pid = el.dataset.pid;
+        var canDel = el.dataset.candel === "1";
+        if (canDel && confirm("Delete this drop? (Cancel to Report instead)")) {
+          state.posts = state.posts.filter(function (x) { return x.id !== pid; });
+          state.comments = state.comments.filter(function (c) { return c.postId !== pid; });
+          saveState(); toast("Drop deleted."); render(); return;
+        }
+        var reason = prompt("Report this drop? Enter a short reason (leave blank to cancel):");
+        if (reason && reason.trim()) {
+          state.reports.unshift({ id: uid("rep"), postId: pid, byId: current.id, reason: reason.trim(), status: "open", createdAt: Date.now() });
+          saveState(); toast("Reported to Admin.");
+        }
+        return;
+      }
+
+      if (act === "toggle-follow") {
+        var t = getUser(el.dataset.uid);
+        if (!t || t.id === current.id) return;
+        current.following = current.following || [];
+        t.followers = t.followers || [];
+        var fi = current.following.indexOf(t.id);
+        if (fi === -1) {
+          current.following.push(t.id); t.followers.push(current.id);
+          pushNotif(t.id, "follow", current.name + " (@" + current.handle + ") followed you.");
+          toast("Following @" + t.handle);
+        } else {
+          current.following.splice(fi, 1);
+          var bi = t.followers.indexOf(current.id);
+          if (bi !== -1) t.followers.splice(bi, 1);
+          toast("Unfollowed @" + t.handle);
+        }
+        saveState(); render(); return;
+      }
+
+      if (act === "vote-debate") {
+        state.debate.votes = state.debate.votes || {};
+        state.debate.votes[current.id] = el.dataset.side;
+        saveState(); render(); return;
+      }
+
+      if (act === "post-take") {
+        var takeEl = document.getElementById("debate-take");
+        var txtT = takeEl ? takeEl.value.trim() : "";
+        var mySide = (state.debate.votes || {})[current.id];
+        if (!mySide) { toast("Pick Side A or Side B first!"); return; }
+        if (!txtT) { toast("Write your take first."); return; }
+        state.debate.takes = state.debate.takes || [];
+        state.debate.takes.unshift({ id: uid("tk"), userId: current.id, side: mySide, text: txtT, createdAt: Date.now() });
+        saveState(); toast("Take posted!"); render(); return;
+      }
+
+      if (act === "del-take") {
+        state.debate.takes = (state.debate.takes || []).filter(function (x) { return x.id !== el.dataset.tid; });
+        saveState(); render(); return;
+      }
+
+      if (act === "claim-invite") {
+        if (!current.verifyInvite) return;
+        current.verifiedTier = current.verifyInvite.tier;
+        current.verifyInvite = null;
+        saveState(); toast("🎉 Verification badge claimed!"); render(); return;
+      }
+
+      /* Card Studio triggers */
+      if (act === "open-card-post") {
+        var pc = state.posts.filter(function (x) { return x.id === el.dataset.pid; })[0];
+        if (!pc) return;
+        var au = pc.isAnon ? null : getUser(pc.authorId);
+        ui.cardPayload = {
+          author: pc.isAnon ? "Anonymous Student" : (au ? au.name : "GistDrop User"),
+          handle: pc.isAnon ? "@hidden" : (au ? "@" + au.handle : ""),
+          tier: au ? au.verifiedTier : "none",
+          kicker: "#" + (pc.tag || "Drop"),
+          body: pc.text || (pc.poll ? "Poll: " + pc.poll.options.join(" vs ") : "Campus drop on GistDrop"),
+          footer: "Drop your reply on GistDrop Campus Pulse",
+          shareText: "Seen on GistDrop: “" + (pc.text || "").slice(0, 120) + "”"
+        };
+        ui.modal = "card"; render(); return;
+      }
+      if (act === "open-card-debate") {
+        var d = state.debate, vs = d.votes || {}, ks = Object.keys(vs);
+        var ac = ks.filter(function (k) { return vs[k] === "A"; }).length;
+        var bc = ks.filter(function (k) { return vs[k] === "B"; }).length;
+        var tot = ac + bc;
+        ui.cardPayload = {
+          kicker: "DAILY CAMPUS DEBATE",
+          body: d.title,
+          barA: tot ? Math.round(ac / tot * 100) : 50,
+          barB: tot ? 100 - Math.round(ac / tot * 100) : 50,
+          labelA: d.sideA, labelB: d.sideB,
+          footer: tot + " vote(s) so far • Cast yours on GistDrop",
+          shareText: "Daily Debate on GistDrop: " + d.title + " (" + d.sideA + " vs " + d.sideB + ")"
+        };
+        ui.modal = "card"; render(); return;
+      }
+      if (act === "open-card-profile" || act === "open-card-verified") {
+        var target = ui.viewUserId && act === "open-card-profile" ? (getUser(ui.viewUserId) || current) : current;
+        ui.cardPayload = {
+          author: target.name,
+          handle: "@" + target.handle,
+          tier: target.verifiedTier || "none",
+          kicker: act === "open-card-verified" ? (target.verifiedTier === "gold" ? "GOLD VERIFIED FLEX" : "VERIFIED ON GISTDROP") : "CAMPUS PROFILE",
+          body: act === "open-card-verified"
+            ? target.name + " is officially " + (target.verifiedTier === "gold" ? "Gold" : "Blue") + " Verified on GistDrop Campus Pulse!"
+            : (target.bio || "Catch my drops, debates & banter on GistDrop Campus Pulse."),
+          footer: (target.followers || []).length + " Followers • Join @" + target.handle + " on GistDrop",
+          shareText: "Find me on GistDrop (@" + target.handle + ")!"
+        };
+        ui.modal = "card"; render(); return;
+      }
+      if (act === "card-fmt") { ui.cardFormat = el.dataset.fmt; render(); return; }
+      if (act === "dl-card-img") {
+        if (!ui.cardDataUrl) return;
+        var a = document.createElement("a"); a.href = ui.cardDataUrl; a.download = "gistdrop-card.png"; a.click();
+        toast("Card PNG downloaded!"); return;
+      }
+      if (act === "share-card-img") {
+        if (!ui.cardDataUrl) return;
+        var blob = dataUrlToBlob(ui.cardDataUrl);
+        var file = new File([blob], "gistdrop-card.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: "GistDrop Card", text: ui.cardPayload.shareText || "GistDrop Campus Pulse" }).catch(function () {});
+        } else {
+          var al = document.createElement("a"); al.href = ui.cardDataUrl; al.download = "gistdrop-card.png"; al.click();
+          toast("Saved PNG — upload straight to WhatsApp Status!");
+        }
+        return;
+      }
+
+      if (act === "copy-text") {
+        var txtC = el.dataset.text || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txtC).then(function () { toast("Link copied!"); }).catch(function () { fallbackCopy(txtC); });
+        } else fallbackCopy(txtC);
+        return;
+      }
+      if (act === "native-share" && navigator.share) {
+        navigator.share({ title: "GistDrop Campus Pulse", text: el.dataset.text, url: window.location.href.split("#")[0] }).catch(function () {});
+        return;
+      }
+      if (act === "send-review-wa") {
+        var g = (document.getElementById("rev-good") || {}).value || "";
+        var fx = (document.getElementById("rev-fix") || {}).value || "";
+        var m = "GistDrop Beta v1 Review (" + ui.reviewRating + "/5 ★) from @" + current.handle + "\nLiked: " + (g || "-") + "\nFix/Add in v2: " + (fx || "-");
+        var num = String(state.settings.founderWhatsapp || "").replace(/\D/g, "");
+        window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(m), "_blank");
+        return;
+      }
+
+      /* Admin Actions */
+      if (!isAdmin(current)) return;
+      if (act === "adm-theme") { state.settings.themeId = el.dataset.tid; saveState(); render(); return; }
+      if (act === "adm-toggle") { state.settings[el.dataset.key] = !!el.checked; saveState(); toast("Updated!"); return; }
+      if (act === "adm-verify") {
+        var vu = getUser(el.dataset.uid); if (!vu) return;
+        vu.verifiedTier = el.dataset.tier;
+        if (el.dataset.tier !== "none") pushNotif(vu.id, "verify", "Admin granted you " + el.dataset.tier.toUpperCase() + " Verified status!");
+        saveState(); toast("Badge updated for @" + vu.handle); render(); return;
+      }
+      if (act === "adm-invite") {
+        var iu = getUser(el.dataset.uid); if (!iu) return;
+        iu.verifyInvite = { tier: el.dataset.tier, note: "Selected by GistDrop Admin", createdAt: Date.now() };
+        pushNotif(iu.id, "verify", "You received a " + el.dataset.tier.toUpperCase() + " Verification Invite! Open Settings → Verification Center.");
+        saveState(); toast("Invite sent to @" + iu.handle); render(); return;
+      }
+      if (act === "adm-role") {
+        var ru = getUser(el.dataset.uid); if (!ru) return;
+        ru.roles = ru.roles || [];
+        var rname = el.dataset.role;
+        var ri = ru.roles.indexOf(rname);
+        if (ri === -1) ru.roles.push(rname); else ru.roles.splice(ri, 1);
+        saveState(); render(); return;
+      }
+      if (act === "adm-ban") {
+        var bu2 = getUser(el.dataset.uid); if (!bu2 || bu2.id === state.founderId) return;
+        bu2.banned = !bu2.banned; saveState(); toast(bu2.banned ? "Account suspended." : "Account restored."); render(); return;
+      }
+      if (act === "adm-req") {
+        var rq = state.verifyRequests.filter(function (x) { return x.id === el.dataset.rid; })[0];
+        if (!rq) return;
+        var rqu = getUser(rq.userId);
+        if (el.dataset.act === "reject") { rq.status = "rejected"; if (rqu) pushNotif(rqu.id, "verify", "Your verification request was declined for now."); }
+        else { rq.status = "approved"; if (rqu) { rqu.verifiedTier = el.dataset.act; pushNotif(rqu.id, "verify", "Congrats! Your " + el.dataset.act.toUpperCase() + " badge is approved!"); } }
+        saveState(); toast("Request updated."); render(); return;
+      }
+      if (act === "adm-del-post") {
+        state.posts = state.posts.filter(function (x) { return x.id !== el.dataset.pid; });
+        state.comments = state.comments.filter(function (c) { return c.postId !== el.dataset.pid; });
+        if (el.dataset.rid) state.reports.forEach(function (r) { if (r.id === el.dataset.rid) r.status = "resolved"; });
+        saveState(); toast("Post deleted."); render(); return;
+      }
+      if (act === "adm-resolve-rep") {
+        state.reports.forEach(function (r) { if (r.id === el.dataset.rid) r.status = "resolved"; });
+        saveState(); toast("Report dismissed."); render(); return;
+      }
+      if (act === "adm-reset-debate") {
+        if (!confirm("Reset all votes on today's debate?")) return;
+        state.debate.votes = {}; saveState(); toast("Debate votes reset."); render(); return;
+      }
+      if (act === "adm-export") {
+        var blobB = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var urlB = URL.createObjectURL(blobB);
+        var ab = document.createElement("a"); ab.href = urlB; ab.download = "gistdrop-backup.json"; ab.click();
+        setTimeout(function () { URL.revokeObjectURL(urlB); }, 1000);
+        toast("Backup JSON downloaded!"); return;
+      }
+      if (act === "adm-factory-reset") {
+        if (!confirm("Delete ALL users, posts, DMs, and settings on this device?")) return;
+        if (!confirm("Final confirmation: Reset GistDrop Beta v1 completely?")) return;
+        safeDel(STORE_KEY); state = defaultState(); ui.modal = null; ui.adminUnlocked = false; rollCaptcha(); render(); toast("Reset complete."); return;
+      }
+    });
+
+    function fallbackCopy(txt) {
+      var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("Link copied!"); } catch (e) { toast("Select and copy the URL above."); }
+      document.body.removeChild(ta);
+    }
+
+    document.addEventListener("input", function (e) {
+      if (e.target.id === "draft-text") ui.draftText = e.target.value;
+      if (e.target.id === "explore-q") {
+        ui.exploreQ = e.target.value;
+        var pos = e.target.selectionStart;
+        render();
+        var nx = document.getElementById("explore-q");
+        if (nx) { nx.focus(); try { nx.setSelectionRange(pos, pos); } catch (err) {} }
+      }
+    });
+
+    document.addEventListener("change", function (e) {
+      if (e.target.id === "draft-tag") ui.draftTag = e.target.value;
+      if (e.target.id === "draft-img-file" && e.target.files[0]) {
+        compressImage(e.target.files[0], 720, 0.72, function (d) { ui.draftImg = d; render(); });
+      }
+      if (e.target.id === "ep-avatar" && e.target.files[0]) {
+        var cur = me(); if (!cur) return;
+        compressImage(e.target.files[0], 320, 0.78, function (d) { cur.avatarData = d; saveState(); toast("Avatar ready — tap Save Profile!"); });
+      }
+      if (e.target.id === "ep-cover" && e.target.files[0]) {
+        var cur2 = me(); if (!cur2) return;
+        compressImage(e.target.files[0], 820, 0.72, function (d) { cur2.coverData = d; saveState(); toast("Cover ready — tap Save Profile!"); });
+      }
+      if (e.target.id === "adm-import-file" && e.target.files[0]) {
+        var fr = new FileReader();
+        fr.onload = function () {
+          try {
+            var imp = JSON.parse(fr.result);
+            if (!Array.isArray(imp.users) || !Array.isArray(imp.posts)) throw new Error("Invalid backup file");
+            state = imp; saveState(); toast("Backup imported!"); render();
+          } catch (err) { toast("Invalid JSON backup."); }
+        };
+        fr.readAsText(e.target.files[0]);
+      }
+    });
+
+    document.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var f = e.target;
+      var current = me();
+
+      if (f.id === "signup-form") {
+        ui.authErr = ""; ui.authOk = "";
+        if (f.website && f.website.value) { ui.authErr = "Bot check triggered."; render(); return; }
+        if (state.settings.pauseSignups) { ui.authErr = "New signups are currently paused."; render(); return; }
+        var name = (document.getElementById("su-name").value || "").trim();
+        var handle = sanitizeHandle(document.getElementById("su-handle").value);
+        var dept = (document.getElementById("su-dept").value || "").trim();
+        var pass = document.getElementById("su-pass").value || "";
+        var cap = Number(document.getElementById("su-cap").value);
+        if (name.length < 2) { ui.authErr = "Enter a valid display name (2+ characters)."; render(); return; }
+        if (handle.length < 3) { ui.authErr = "@handle must have at least 3 letters or numbers."; render(); return; }
+        if (pass.length < 4) { ui.authErr = "Passcode must be at least 4 characters."; render(); return; }
+        if (cap !== (ui.captchaA + ui.captchaB)) { ui.authErr = "Human check answer was wrong. Try again!"; rollCaptcha(); render(); return; }
+        if (state.users.some(function (u) { return u.handle === handle; })) { ui.authErr = "@" + handle + " is already taken on this device."; render(); return; }
+
+        var newUser = {
+          id: uid("u"), name: name, handle: handle, dept: dept, bio: "", location: "",
+          passHash: simpleHash(pass), avatarData: "", coverData: "",
+          verifiedTier: "none", orgSquare: false, roles: [],
+          followers: [], following: [], savedPosts: [],
+          verifyInvite: null, banned: false, createdAt: Date.now()
+        };
+        state.users.push(newUser);
+        state.currentUserId = newUser.id;
+        ui.tab = "feed"; ui.viewUserId = null;
+        rollCaptcha(); saveState(); render();
+        toast("Welcome to GistDrop, @" + handle + "!");
+        return;
+      }
+
+      if (f.id === "login-form") {
+        ui.authErr = "";
+        var lh = sanitizeHandle(document.getElementById("li-handle").value);
+        var lp = document.getElementById("li-pass").value || "";
+        var found = state.users.filter(function (u) { return u.handle === lh; })[0];
+        if (!found) { ui.authErr = "No account @" + lh + " found on this phone."; render(); return; }
+        if (found.passHash !== simpleHash(lp)) { ui.authErr = "Wrong passcode for @" + lh + "."; render(); return; }
+        state.currentUserId = found.id;
+        ui.tab = "feed"; ui.viewUserId = null;
+        saveState(); render(); toast("Welcome back, @" + found.handle + "!");
+        return;
+      }
+
+      if (!current) return;
+
+      if (f.id === "dm-form") {
+        var dmIn = document.getElementById("dm-input");
+        var dmTxt = dmIn.value.trim();
+        if (!dmTxt || !ui.dmPeerId) return;
+        state.dms.push({ id: uid("m"), fromId: current.id, toId: ui.dmPeerId, text: dmTxt, read: false, createdAt: Date.now() });
+        saveState(); render(); return;
+      }
+
+      if (f.id === "comment-form") {
+        var ci = document.getElementById("comment-in");
+        var cTxt = ci.value.trim();
+        if (!cTxt || !ui.commentPostId) return;
+        state.comments.push({ id: uid("c"), postId: ui.commentPostId, authorId: current.id, text: cTxt, createdAt: Date.now() });
+        var cp = state.posts.filter(function (x) { return x.id === ui.commentPostId; })[0];
+        if (cp && !cp.isAnon) pushNotif(cp.authorId, "comment", current.name + " replied to your drop.", cp.id);
+        saveState(); render(); return;
+      }
+
+      if (f.id === "edit-profile-form") {
+        current.name = document.getElementById("ep-name").value.trim() || current.name;
+        current.dept = document.getElementById("ep-dept").value.trim();
+        current.location = document.getElementById("ep-loc").value.trim();
+        current.bio = document.getElementById("ep-bio").value.trim();
+        var sq = document.getElementById("ep-square");
+        if (sq) current.orgSquare = !!sq.checked;
+        saveState(); ui.modal = null; toast("Profile updated!"); render(); return;
+      }
+
+      if (f.id === "verify-apply-form") {
+        state.verifyRequests.unshift({
+          id: uid("vr"), userId: current.id,
+          tier: document.getElementById("va-tier").value,
+          note: document.getElementById("va-note").value.trim(),
+          status: "pending", createdAt: Date.now()
+        });
+        saveState(); toast("Verification request sent!"); render(); return;
+      }
+
+      if (f.id === "admin-pin-form") {
+        var pin = (document.getElementById("admin-pin-in").value || "").trim();
+        if (simpleHash(pin) !== state.adminPinHash) { toast("Wrong Admin PIN."); return; }
+        if (!state.founderId) {
+          state.founderId = current.id;
+          current.verifiedTier = "gold";
+          current.roles = current.roles || [];
+          if (current.roles.indexOf("Founder") === -1) current.roles.unshift("Founder");
+          toast("👑 Founder claimed + Gold badge granted!");
+        } else {
+          toast("Admin unlocked!");
+        }
+        ui.adminUnlocked = true; ui.modal = "admin"; ui.adminTab = "overview";
+        saveState(); render(); return;
+      }
+
+      if (f.id === "review-form") {
+        state.reviews.unshift({
+          id: uid("rev"), by: "@" + current.handle, rating: ui.reviewRating,
+          good: document.getElementById("rev-good").value.trim(),
+          fix: document.getElementById("rev-fix").value.trim(),
+          createdAt: Date.now()
+        });
+        saveState(); ui.modal = null; toast("Review saved — thank you!"); render(); return;
+      }
+
+      if (f.id === "adm-criteria-form" && isAdmin(current)) {
+        state.settings.verifyCriteria = {
+          minPosts: Math.max(0, Number(document.getElementById("cr-posts").value) || 0),
+          minFollowers: Math.max(0, Number(document.getElementById("cr-fol").value) || 0),
+          requireBio: !!document.getElementById("cr-bio").checked,
+          requireAvatar: !!document.getElementById("cr-pic").checked,
+          allowSelfApply: !!document.getElementById("cr-apply").checked
+        };
+        saveState(); toast("Criteria updated!"); render(); return;
+      }
+
+      if (f.id === "adm-debate-form" && isAdmin(current)) {
+        state.debate.title = document.getElementById("db-title").value.trim();
+        state.debate.prompt = document.getElementById("db-prompt").value.trim();
+        state.debate.sideA = document.getElementById("db-a").value.trim();
+        state.debate.sideB = document.getElementById("db-b").value.trim();
+        saveState(); toast("Daily Debate updated!"); ui.modal = null; ui.tab = "debate"; render(); return;
+      }
+
+      if (f.id === "adm-launch-form" && isAdmin(current)) {
+        state.settings.announcementOn = !!document.getElementById("ln-on").checked;
+        state.settings.announcementText = document.getElementById("ln-text").value.trim();
+        state.settings.founderWhatsapp = document.getElementById("ln-wa").value.trim();
+        saveState(); toast("Launch settings saved!"); render(); return;
+      }
+
+      if (f.id === "adm-pin-change" && isAdmin(current)) {
+        var np = document.getElementById("new-pin").value.trim();
+        if (np.length < 4) { toast("PIN must be 4+ characters."); return; }
+        state.adminPinHash = simpleHash(np); saveState(); toast("Admin PIN updated!"); f.reset(); return;
+      }
+    });
+
+    /* Safe boot whether DOMContentLoaded has fired or not */
+    function boot() {
+      try { render(); } catch (err) { showFatal(err.message); }
+    }
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+    else boot();
+  })();
+  </script>
+</body>
+</html>
